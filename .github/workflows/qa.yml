@@ -20,7 +20,12 @@ jobs:
       - name: Verify known defect detection
         run: |
           python scripts/serve_build.py fixtures/seeded-game --port 9151 > /tmp/gamelab-fixture.log 2>&1 &
-          python scripts/detector_benchmark.py
+          # Ubuntu restricts user namespaces for downloaded browser binaries.
+          # The runner's vendor-packaged Chrome includes its supported sandbox.
+          # GameLab still requires chromium_sandbox=True; never add --no-sandbox.
+          chrome_path="$(command -v google-chrome)"
+          "$chrome_path" --version
+          GAMELAB_CHROMIUM="$chrome_path" python scripts/detector_benchmark.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
