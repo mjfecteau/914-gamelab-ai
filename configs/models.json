@@ -65,7 +65,7 @@
       "provider": "behavior_tree_state_exploration",
       "license": "914 Labs proprietary",
       "commercial_allowed": true,
-      "status": "seeded_benchmark_passed",
+      "status": "seeded_benchmark_passed_mac_and_msi",
       "metrics": {
         "defect_recall": 1.0,
         "false_positive_rate": 0.0,

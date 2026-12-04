@@ -8,12 +8,13 @@ import time
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
 from playwright.sync_api import sync_playwright
+from gamelab.engine import launch_browser
 
 
 def main():
     output=Path('outputs/ui');output.mkdir(parents=True,exist_ok=True)
     with sync_playwright() as pw:
-        browser=pw.chromium.launch(headless=True,chromium_sandbox=True,executable_path=os.getenv('GAMELAB_CHROMIUM'))
+        browser=launch_browser(pw)
         context=browser.new_context(viewport={'width':1440,'height':1000},accept_downloads=True)
         page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
         page.goto('http://127.0.0.1:9140/')
@@ -29,8 +30,10 @@ def main():
         page.locator('#persona').select_option('beginner')
         page.locator('#steps').fill('4')
         page.get_by_role('button',name='Launch campaign',exact=True).click()
-        page.get_by_text('Campaign queued. Start the local worker to execute it.',exact=True).wait_for()
-        subprocess.run([sys.executable,'-m','gamelab','worker','--once'],check=True,timeout=180)
+        page.locator('#notice').get_by_text('Campaign queued.',exact=False).wait_for()
+        import httpx
+        if not httpx.get('http://127.0.0.1:9140/api/health').json()['worker_enabled']:
+            subprocess.run([sys.executable,'-m','gamelab','worker','--once'],check=True,timeout=180)
         page.get_by_text('passed configured checks',exact=True).wait_for(timeout=30000)
         page.get_by_role('button',name='Delivery lab detector benchmark healthy-v1',exact=True).click()
         page.get_by_role('heading',name='Gameplay recording').wait_for()

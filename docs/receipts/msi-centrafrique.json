@@ -1,0 +1,149 @@
+{
+  "id": "0bc15ab7d8149a1821f09346",
+  "status": "completed",
+  "environment": {
+    "os": "Linux",
+    "architecture": "aarch64",
+    "python": "3.12.3",
+    "playwright": "1.65.2",
+    "viewport": [
+      1280,
+      800
+    ],
+    "touch": false,
+    "execution_mode": "trusted_first_party_host",
+    "browser_sandbox": true,
+    "browser": "155.0.8059.39"
+  },
+  "usage": {
+    "wall_seconds": 13.078,
+    "evidence_bytes": 4388315,
+    "model_calls": 0,
+    "gpu_seconds": null,
+    "gpu_memory_bytes": null,
+    "cost_usd": null,
+    "cost_status": "rates_and_gpu_telemetry_not_configured"
+  },
+  "scores": {
+    "categories": {
+      "stability": {
+        "score": 100.0,
+        "status": "evaluated",
+        "assertions": 4,
+        "distinct_assertions": 2,
+        "confidence": "limited",
+        "evidence": [
+          "attempt-1/final.png",
+          "attempt-2/final.png"
+        ],
+        "weight": 1
+      },
+      "performance": {
+        "score": null,
+        "status": "not_evaluated",
+        "assertions": 0,
+        "distinct_assertions": 0,
+        "confidence": "none",
+        "evidence": [],
+        "weight": 1
+      },
+      "playability": {
+        "score": 100.0,
+        "status": "evaluated",
+        "assertions": 2,
+        "distinct_assertions": 1,
+        "confidence": "limited",
+        "evidence": [
+          "attempt-1/final.png",
+          "attempt-2/final.png"
+        ],
+        "weight": 1
+      },
+      "user_interface": {
+        "score": 100.0,
+        "status": "evaluated",
+        "assertions": 2,
+        "distinct_assertions": 1,
+        "confidence": "limited",
+        "evidence": [
+          "attempt-1/final.png",
+          "attempt-2/final.png"
+        ],
+        "weight": 1
+      },
+      "visual_quality": {
+        "score": null,
+        "status": "not_evaluated",
+        "assertions": 0,
+        "distinct_assertions": 0,
+        "confidence": "none",
+        "evidence": [],
+        "weight": 1
+      },
+      "accessibility": {
+        "score": null,
+        "status": "not_evaluated",
+        "assertions": 0,
+        "distinct_assertions": 0,
+        "confidence": "none",
+        "evidence": [],
+        "weight": 1
+      },
+      "difficulty_balance": {
+        "score": null,
+        "status": "not_evaluated",
+        "assertions": 0,
+        "distinct_assertions": 0,
+        "confidence": "none",
+        "evidence": [],
+        "weight": 1
+      },
+      "control_responsiveness": {
+        "score": null,
+        "status": "not_evaluated",
+        "assertions": 0,
+        "distinct_assertions": 0,
+        "confidence": "none",
+        "evidence": [],
+        "weight": 1
+      },
+      "progression": {
+        "score": null,
+        "status": "not_evaluated",
+        "assertions": 0,
+        "distinct_assertions": 0,
+        "confidence": "none",
+        "evidence": [],
+        "weight": 1
+      }
+    },
+    "evaluated_average": 100.0,
+    "release_readiness": {
+      "status": "passed_configured_checks",
+      "score": null,
+      "required_categories": [
+        "stability",
+        "playability"
+      ],
+      "threshold": 85,
+      "missing": [],
+      "below_threshold": [],
+      "blocking_defect": false
+    },
+    "methodology": "Equal category weights; score is passed assertions / executed assertions. Narrow coverage is not whole-game quality or human enjoyment."
+  },
+  "gameplay_metrics": {
+    "time_to_first_recorded_input_seconds": 1.1638424880002276,
+    "executed_gameplay_actions": 24,
+    "action_entropy_bits": 1.8250112108241772,
+    "dom_state_unique_fraction": 0.6666666666666666,
+    "agent_action_failures": 0,
+    "mission_completion_rate": null,
+    "human_frustration": null,
+    "entertainment_prediction": null,
+    "human_calibration": "not_available",
+    "limitations": "DOM state diversity cannot measure canvas gameplay variety. Input time is not time to a human-meaningful interaction. Entropy is a proxy, not fun."
+  },
+  "game": "Centrafrique: Seven Regions",
+  "attempts": 2
+}

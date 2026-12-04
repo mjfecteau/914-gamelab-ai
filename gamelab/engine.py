@@ -7,6 +7,7 @@ import platform
 import random
 import re
 import secrets
+import shutil
 import time
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
@@ -93,6 +94,12 @@ def check_assertion(page, assertion, screenshot):
 
 def launch_browser(playwright):
     executable = os.getenv("GAMELAB_CHROMIUM")
+    if not executable:
+        if platform.system() == "Darwin":
+            chrome = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+            executable = str(chrome) if chrome.is_file() else None
+        elif platform.system() == "Linux":
+            executable = shutil.which("google-chrome") or shutil.which("google-chrome-stable")
     return playwright.chromium.launch(headless=True, chromium_sandbox=True,
                                      executable_path=executable or None,
                                      args=["--disable-background-networking", "--disable-component-update", "--disable-sync"])

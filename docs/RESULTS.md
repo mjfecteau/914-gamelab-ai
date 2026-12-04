@@ -13,6 +13,7 @@ This is an engineering-preview acceptance record. Saved summaries are under `doc
 | Bangui Biker render88 browser campaign | Completed, configured gate passed | Run `46d8f186b9a0e25eb5ad1e87`; 2 repeats, 16 input steps each, visible game canvas/nonnegative score/no uncaught exceptions/document load. No delivery/level-completion or whole-game release claim |
 | Blood & Crown 0.3.5 candidate browser campaign | Completed; gate **insufficient coverage** | Run `82d28a8b9f817bfd249021ae`; 2 repeats, actual ready signal and 32 prepared figures; load/interface checks only, no full chess match or animation coverage |
 | Centrafrique 0.9.1 MSI snapshot browser campaign | Completed, configured gate passed | Run `17a1b9054bd8807b4ac20647`; 2 repeats, Quick Play, visible SVG map, reinforcement text, no uncaught exceptions/document load. Static build on MSI, sandboxed Chromium on Mac through loopback SSH tunnel |
+| Direct MSI sandboxed browser | Detector: all 3 seeded defects / 1 healthy control passed; Centrafrique: 2 repeats passed configured checks | Existing ARM64 Google Chrome 155.0.8059.39, browser sandbox enabled. Centrafrique run `0bc15ab7d8149a1821f09346`; no SSH browser fallback used in this sample |
 | Centrafrique rules/input suite on MSI | 19/19 supported checks passed | New isolated copied-source checkout, Node 22.23.5 ARM64; 18 seeded AI-vs-AI simulations also completed. A broader run's legacy missing-module failure is retained separately |
 | Crazy TukTuk | No new native gameplay run | Historical source-attested 17 rule checks and known reference failures reviewed. No supported browser build/native worker was qualified in this phase |
 
@@ -30,7 +31,7 @@ Synthetic multimodal campaign `154b33fc7612ab1b8694d049` completed with four act
 
 MSI preflight measured Linux aarch64, GB10 compute capability 12.1, driver 580.178.04, about 24.97 GB available system memory and 2.826 TB available disk at that snapshot. Existing GPU compute processes reported allocations including 28,156 / 7,490 / 7,696 / 170 / 14,887 / 35,563 MiB. These are shared existing-process observations, **not** GameLab incremental GPU memory. GPU total/used memory counters were unavailable on GB10; no invented per-request value is supplied.
 
-Exact NVIDIA Qwen3.8 NVFP4 serving is blocked by container permissions, current memory headroom, unstaged weights and unpinned image/model revisions. The MSI browser also failed closed on unavailable sandboxing. No host protection was weakened and no unrelated AI job was stopped.
+Exact NVIDIA Qwen3.8 NVFP4 serving is blocked by container permissions, current memory headroom, unstaged weights and unpinned image/model revisions. The downloaded MSI Chromium initially failed closed; the installed vendor Chrome was later verified with its sandbox enabled. No host protection was weakened and no unrelated AI job was stopped.
 
 ## Knowledge and training
 
@@ -41,3 +42,5 @@ A first small text dataset contains 15 deduplicated structured facts from seven 
 All model registry metrics point to measured narrow scopes or remain null. NitroGen is quarantined and rejected by the commercial provider gate. No checkpoints, customer data or private historical sessions were pushed to GitHub.
 
 The current MSI memory snapshot later fell to roughly 14 GiB available while existing services remained active. No additional BGE model or training environment was loaded into that constrained budget. The existing sentence-transformers installation was discovered but left unchanged.
+
+GitHub CI initially passed all 26 platform checks but failed to launch downloaded Chromium under the Ubuntu runner sandbox policy. Using the runner's installed Chrome resolved it without disabling sandboxing: [run 47352452018 passed](https://github.com/mjfecteau/914-gamelab-ai/actions/runs/47352452018). Local launcher testing also now uses automatic installed-browser selection; no browser environment override is required on the verified Mac/MSI.
