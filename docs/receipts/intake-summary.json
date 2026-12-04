@@ -1,0 +1,25 @@
+{
+  "created": "2026-12-04T14:02:34.684094+00:00",
+  "sessions_read": 330,
+  "candidate_records": 95,
+  "inaccessible": [],
+  "policy": "Game-specific final answers only; historical claims remain unverified until source-evidence review. No unrelated legal/military/personal sessions imported.",
+  "catalogued_artifacts": 1232,
+  "skipped_artifacts": 233,
+  "oracle_dataset": {
+    "created": "2026-12-04T14:03:19.741359+00:00",
+    "counts": {
+      "train": 11,
+      "validation": 2,
+      "test": 2
+    },
+    "split_policy": "game-level hash split; no game appears in multiple splits",
+    "training_ready": true,
+    "deduplicated_examples": 15,
+    "scope": "Small structured oracle-fact dataset, not multimodal gameplay training data",
+    "human_reviewed": false,
+    "source_runs": 7,
+    "training_executed": false,
+    "sufficient_for_model_training": false
+  }
+}

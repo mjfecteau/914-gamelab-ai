@@ -1,0 +1,48 @@
+{
+  "setup": [
+    {
+      "kind": "wait",
+      "milliseconds": 2000
+    },
+    {
+      "kind": "wait",
+      "milliseconds": 2000
+    },
+    {
+      "kind": "click",
+      "selector": "#start"
+    }
+  ],
+  "allowed_keys": [
+    "ArrowUp",
+    "ArrowLeft",
+    "ArrowRight",
+    "h"
+  ],
+  "assertions": [
+    {
+      "name": "Game canvas rendered",
+      "category": "playability",
+      "selector": "#world",
+      "check": "visible",
+      "expected": "true"
+    },
+    {
+      "name": "Score remains nonnegative",
+      "category": "progression",
+      "selector": "#score",
+      "check": "number_min",
+      "expected": 0
+    }
+  ],
+  "game": "Bangui Biker",
+  "version": "render88",
+  "url": "http://127.0.0.1:9152/",
+  "target_id": "bangui-biker",
+  "steps": 16,
+  "repeats": 2,
+  "seed": 914,
+  "wait_ms": 300,
+  "build_sha256": "2f53b61cc897eb8563c1a511ecf6cd047d3968dbf717785bd2c6ad9d820cf702",
+  "source_commit": "811607f49ec6802369a66ed60107025fb4df77fb"
+}

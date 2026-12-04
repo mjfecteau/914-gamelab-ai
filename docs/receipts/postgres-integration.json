@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "postgres": "PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on aarch64-unknown-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit",
+  "pgvector": "0.6.0",
+  "checks": [
+    "real relational persistence",
+    "tenant-scoped Store",
+    "non-owner RLS default deny",
+    "non-owner cross-tenant denial",
+    "1024-dimensional vector index",
+    "cosine retrieval with tenant scope"
+  ],
+  "embedding_provider": "deterministic test fixture; BGE endpoint not installed",
+  "credentials_logged": false
+}

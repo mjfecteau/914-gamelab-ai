@@ -1,0 +1,48 @@
+{
+  "created": "2026-12-04T13:57:25.543557+00:00",
+  "model": "mistral-small3.2:24b-instruct-2506-q4_K_M",
+  "license": "Apache-2.0 upstream; existing GGUF provenance requires release audit",
+  "dataset_sha256": "d03470c939e6e02bf26d620235250211b59412f58ba00930d5b74aa3fcd054a7",
+  "cases": [
+    {
+      "id": "healthy-score",
+      "prediction": false,
+      "expected": false,
+      "valid": true,
+      "latency_seconds": 2.445673403002729,
+      "usage": {
+        "prompt_tokens": 1146,
+        "prompt_tokens_details": {
+          "cached_tokens": 1145
+        },
+        "completion_tokens": 35,
+        "total_tokens": 1181
+      },
+      "response_text": "{\n  \"defect\": false,\n  \"explanation\": \"The score is 10, which is nonnegative. The requirement is not visibly violated.\"\n}"
+    },
+    {
+      "id": "negative-score",
+      "prediction": true,
+      "expected": true,
+      "valid": true,
+      "latency_seconds": 2.629969256995537,
+      "usage": {
+        "prompt_tokens": 1146,
+        "prompt_tokens_details": {
+          "cached_tokens": 1145
+        },
+        "completion_tokens": 38,
+        "total_tokens": 1184
+      },
+      "response_text": "{\n  \"defect\": true,\n  \"explanation\": \"The score is negative (-10) despite the requirement that collected parcels must leave a nonnegative score.\"\n}"
+    }
+  ],
+  "accuracy": 1.0,
+  "false_positive_rate": 0.0,
+  "defect_recall": 1.0,
+  "mean_latency_seconds": 2.537821329999133,
+  "invalid_response_rate": 0.0,
+  "gpu_memory_bytes": null,
+  "gameplay_performance": null,
+  "scope": "labelled offline QA classification, not complete gameplay"
+}

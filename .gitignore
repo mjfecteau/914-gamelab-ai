@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+data/
+outputs/
+*.sqlite*
+*.db
+*.tar.gz
+models/
+.DS_Store
+knowledge/private/
+training/datasets/
+*.egg-info/
+infrastructure/postgres/

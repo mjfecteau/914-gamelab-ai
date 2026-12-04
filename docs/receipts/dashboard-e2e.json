@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "account": "disposable local E2E account",
+  "checks": [
+    "account registration",
+    "project creation",
+    "campaign queue",
+    "actual worker execution",
+    "report download",
+    "gameplay video",
+    "desktop layout",
+    "390px mobile layout",
+    "model status honesty",
+    "914 Labs credit"
+  ],
+  "campaign": "f88a6fa70380ea9c781b1cae",
+  "browser": "158.0.8127.108",
+  "javascript_errors": [],
+  "mobile_overflow": false
+}

@@ -1,0 +1,35 @@
+{
+  "setup": [],
+  "load_timeout_ms": 120000,
+  "assertions": [
+    {
+      "name": "Unity game canvas is visible",
+      "category": "user_interface",
+      "selector": "#unity-canvas",
+      "check": "visible",
+      "expected": "true"
+    },
+    {
+      "name": "Thirty-two chess figures prepared",
+      "category": "user_interface",
+      "selector": "#unity-canvas",
+      "check": "attribute",
+      "attribute": "data-figures",
+      "expected": "32"
+    }
+  ],
+  "required_categories": [
+    "stability",
+    "playability"
+  ],
+  "game": "Blood & Crown Chess",
+  "version": "0.3.5 candidate",
+  "url": "http://127.0.0.1:9153/play/",
+  "target_id": "blood-crown",
+  "steps": 8,
+  "repeats": 2,
+  "seed": 914,
+  "wait_ms": 300,
+  "ready_selector": "#unity-canvas[data-ready=\"true\"]",
+  "build_sha256": "878b79500f59d2905e266a2d4ec8942f4b2bfe02dc1cca3c265471c0cad1512e"
+}

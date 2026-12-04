@@ -1,0 +1,22 @@
+[
+  {
+    "repo": "mjfecteau/bangui-biker",
+    "sha": "7b0e5ebcacf645a3f48fb9554e6803ae0bf2bbb5",
+    "evidence": "connected commit metadata; not deployed-version attestation"
+  },
+  {
+    "repo": "mjfecteau/blood-and-crown",
+    "sha": "8a26c15443ca562b635452fb048f69a74ad77ddd",
+    "evidence": "connected commit metadata; not latest branch attestation"
+  },
+  {
+    "repo": "mjfecteau/centrafrique-seven-regions",
+    "sha": "a5ce6cbae1ccad7b3e26fe1336ade1cb55ca3cd0",
+    "evidence": "connected commit metadata"
+  },
+  {
+    "repo": "mjfecteau/crazy-toktok-bangui",
+    "sha": "9d54fd6324f7b8370bb611ab0bf96c19f2ee1b34",
+    "evidence": "connected commit metadata and full diff read; code changes separated from historical runtime claims"
+  }
+]

@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GameLab detector benchmark</title><style>body{font:20px system-ui;background:#111b2d;color:#eef3ff;margin:32px}button{font:inherit;padding:14px;margin:8px;background:#47e1ad;border:0;border-radius:8px}canvas{display:block;background:#182947;max-width:100%}section{margin:16px}b{color:#52e9b3}</style></head><body><h1>Delivery lab</h1><p>Controlled test fixture · Developed by <a href="https://914labs.dev/">914 Labs</a></p><button id="start">Start delivery</button><section id="hud" hidden>Score <b id="score">0</b> · Time <b id="timer">30</b> · <b id="state">ready</b></section><button id="collect">Collect parcel</button><button id="crash">Trigger seeded exception</button><canvas id="world" width="640" height="240"></canvas><script>
+const mode=new URLSearchParams(location.search).get('defect')||'none';let x=30,score=0,running=false;
+const $=s=>document.querySelector(s),ctx=$('#world').getContext('2d');
+function draw(){ctx.clearRect(0,0,640,240);ctx.fillStyle='#47e1ad';ctx.fillRect(x,90,24,24);ctx.fillStyle='#ffbf66';ctx.fillRect(530,90,20,20);requestAnimationFrame(draw)}draw();
+$('#start').onclick=()=>{running=true;$('#hud').hidden=false;$('#state').textContent='playing'};
+$('#collect').onclick=()=>{if(running){score+=mode==='score'?-10:10;$('#score').textContent=score}};
+$('#crash').onclick=()=>{if(mode==='crash')throw new Error('Seeded delivery crash GL-BENCH-001')};
+addEventListener('keydown',e=>{if(!running)return;if(e.key==='ArrowRight')x=Math.min(600,x+8);if(e.key==='ArrowLeft')x=Math.max(0,x-8);if(e.key===' ')$('#collect').click()});
+setInterval(()=>{if(running&&mode!=='timer')$('#timer').textContent=Math.max(0,+$('#timer').textContent-1)},1000);
+</script></body></html>

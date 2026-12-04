@@ -1,0 +1,328 @@
+[
+  {
+    "id": "10b2a9e2f3e8883b75da086c",
+    "game": "Bangui Biker",
+    "version": "render88",
+    "status": "incomplete",
+    "gate": "incomplete_execution",
+    "wall_seconds": 298.726,
+    "model_calls": 0,
+    "attempts": 2,
+    "build_sha256": null,
+    "coverage": {
+      "stability": {
+        "score": 100.0,
+        "distinct_assertions": 2
+      },
+      "performance": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "playability": {
+        "score": 100.0,
+        "distinct_assertions": 1
+      },
+      "user_interface": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "visual_quality": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "accessibility": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "difficulty_balance": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "control_responsiveness": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "progression": {
+        "score": 100.0,
+        "distinct_assertions": 1
+      }
+    },
+    "harness_errors": [
+      {
+        "type": "TimeoutError",
+        "detail": "Page.screenshot: Timeout 10000ms exceeded.\nCall log:\n  - taking page screenshot\n  - waiting for fonts to load...\n  - fonts loaded\n"
+      }
+    ],
+    "agent_failures": 0,
+    "report_sha256": "68c11f45dac014a5075765b74a39c7518036078819ad4a48fe1e6c7f5359f269"
+  },
+  {
+    "id": "64bfd5c57d5a1dc3b4f220db",
+    "game": "Blood & Crown Chess",
+    "version": "0.3.5 candidate",
+    "status": "incomplete",
+    "gate": "incomplete_execution",
+    "wall_seconds": 185.304,
+    "model_calls": 0,
+    "attempts": 2,
+    "build_sha256": null,
+    "coverage": {
+      "stability": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "performance": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "playability": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "user_interface": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "visual_quality": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "accessibility": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "difficulty_balance": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "control_responsiveness": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "progression": {
+        "score": null,
+        "distinct_assertions": 0
+      }
+    },
+    "harness_errors": [
+      {
+        "type": "TimeoutError",
+        "detail": "Locator.click: Timeout 2500ms exceeded.\nCall log:\n  - waiting for locator(\"#start\").first\n"
+      },
+      {
+        "type": "TimeoutError",
+        "detail": "Locator.click: Timeout 2500ms exceeded.\nCall log:\n  - waiting for locator(\"#start\").first\n"
+      }
+    ],
+    "agent_failures": 0,
+    "report_sha256": "a2a9b6af1c20f45d19bbbe32307cbe830f9e50ac3d97a60ffa7013fb0ec6f243"
+  },
+  {
+    "id": "17a1b9054bd8807b4ac20647",
+    "game": "Centrafrique: Seven Regions",
+    "version": "0.9.1 MSI source snapshot",
+    "status": "completed",
+    "gate": "passed_configured_checks",
+    "wall_seconds": 44.542,
+    "model_calls": 0,
+    "attempts": 2,
+    "build_sha256": "44533c18a92b0ab2188a406b2b50758b1b77130096150ce46763862d37bc1a54",
+    "coverage": {
+      "stability": {
+        "score": 100.0,
+        "distinct_assertions": 2
+      },
+      "performance": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "playability": {
+        "score": 100.0,
+        "distinct_assertions": 1
+      },
+      "user_interface": {
+        "score": 100.0,
+        "distinct_assertions": 1
+      },
+      "visual_quality": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "accessibility": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "difficulty_balance": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "control_responsiveness": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "progression": {
+        "score": null,
+        "distinct_assertions": 0
+      }
+    },
+    "harness_errors": [],
+    "agent_failures": 0,
+    "report_sha256": "2cc488d50c69e524849b253b045b1a4d62e691a86b88f41a23f8f7184daef9f1"
+  },
+  {
+    "id": "46d8f186b9a0e25eb5ad1e87",
+    "game": "Bangui Biker",
+    "version": "render88",
+    "status": "completed",
+    "gate": "passed_configured_checks",
+    "wall_seconds": 60.518,
+    "model_calls": 0,
+    "attempts": 2,
+    "build_sha256": "2f53b61cc897eb8563c1a511ecf6cd047d3968dbf717785bd2c6ad9d820cf702",
+    "coverage": {
+      "stability": {
+        "score": 100.0,
+        "distinct_assertions": 2
+      },
+      "performance": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "playability": {
+        "score": 100.0,
+        "distinct_assertions": 1
+      },
+      "user_interface": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "visual_quality": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "accessibility": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "difficulty_balance": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "control_responsiveness": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "progression": {
+        "score": 100.0,
+        "distinct_assertions": 1
+      }
+    },
+    "harness_errors": [],
+    "agent_failures": 0,
+    "report_sha256": "35bf0fd1331a678f6a624d468c1b937fe4f9fe03683b2d5679a74e7ce25375f4"
+  },
+  {
+    "id": "fbd50f59b525bea92a11d176",
+    "game": "Bangui Biker",
+    "version": "render88",
+    "status": "degraded",
+    "gate": "passed_configured_checks",
+    "wall_seconds": 34.754,
+    "model_calls": 0,
+    "attempts": 2,
+    "build_sha256": "2f53b61cc897eb8563c1a511ecf6cd047d3968dbf717785bd2c6ad9d820cf702",
+    "coverage": {
+      "stability": {
+        "score": 100.0,
+        "distinct_assertions": 2
+      },
+      "performance": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "playability": {
+        "score": 100.0,
+        "distinct_assertions": 1
+      },
+      "user_interface": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "visual_quality": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "accessibility": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "difficulty_balance": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "control_responsiveness": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "progression": {
+        "score": 100.0,
+        "distinct_assertions": 1
+      }
+    },
+    "harness_errors": [],
+    "agent_failures": 1,
+    "report_sha256": "f3c0c0f4311d303868b3616f876fa77722cc51896396d47e1ef7c037c9715dd5"
+  },
+  {
+    "id": "82d28a8b9f817bfd249021ae",
+    "game": "Blood & Crown Chess",
+    "version": "0.3.5 candidate",
+    "status": "completed",
+    "gate": "insufficient_coverage",
+    "wall_seconds": 52.193,
+    "model_calls": 0,
+    "attempts": 2,
+    "build_sha256": null,
+    "coverage": {
+      "stability": {
+        "score": 100.0,
+        "distinct_assertions": 2
+      },
+      "performance": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "playability": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "user_interface": {
+        "score": 100.0,
+        "distinct_assertions": 2
+      },
+      "visual_quality": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "accessibility": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "difficulty_balance": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "control_responsiveness": {
+        "score": null,
+        "distinct_assertions": 0
+      },
+      "progression": {
+        "score": null,
+        "distinct_assertions": 0
+      }
+    },
+    "harness_errors": [],
+    "agent_failures": 0,
+    "report_sha256": "ce933aee99ae2dcc11f536fdab25703cbd55b08401f78ce83792fcfd20cdb20b"
+  }
+]

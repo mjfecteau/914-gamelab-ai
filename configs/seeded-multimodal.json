@@ -1,0 +1,54 @@
+{
+  "game": "Delivery lab detector benchmark",
+  "version": "healthy-v1",
+  "url": "http://127.0.0.1:9151/?defect=none",
+  "steps": 30,
+  "wait_ms": 150,
+  "repeats": 2,
+  "seed": 914,
+  "setup": [
+    {
+      "kind": "click",
+      "selector": "#start"
+    },
+    {
+      "kind": "click",
+      "selector": "#collect"
+    },
+    {
+      "kind": "click",
+      "selector": "#crash"
+    },
+    {
+      "kind": "wait",
+      "milliseconds": 1200
+    }
+  ],
+  "assertions": [
+    {
+      "name": "Delivery begins through Start control",
+      "category": "playability",
+      "selector": "#state",
+      "check": "text",
+      "expected": "playing"
+    },
+    {
+      "name": "Collected parcel never reduces score",
+      "category": "progression",
+      "selector": "#score",
+      "check": "number_min",
+      "expected": 10,
+      "severity": "high"
+    },
+    {
+      "name": "Running timer counts down",
+      "category": "progression",
+      "selector": "#timer",
+      "check": "number_max",
+      "expected": 29,
+      "severity": "high"
+    }
+  ],
+  "strategy": "multimodal",
+  "strategic_interval": 12
+}

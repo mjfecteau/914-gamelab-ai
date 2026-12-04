@@ -1,0 +1,49 @@
+{
+  "checked_at": "2026-12-04T13:51:13.169491+00:00",
+  "host": "edgexpert-ebd4",
+  "os": "Linux",
+  "arch": "aarch64",
+  "memory_bytes": {
+    "MemTotal": 130661183488,
+    "MemAvailable": 24966471680,
+    "SwapTotal": 17179865088,
+    "SwapFree": 13840519168
+  },
+  "disk": {
+    "total": 4030802149376,
+    "used": 999712329728,
+    "free": 2826259726336
+  },
+  "packages": {
+    "playwright": "1.65.2",
+    "torch": null,
+    "numpy": "2.5.5",
+    "Pillow": "12.3.0",
+    "fastapi": "0.165.1",
+    "psycopg": null,
+    "opencv-python-headless": "5.1.0.95",
+    "gymnasium": null,
+    "stable-baselines3": null,
+    "vllm": null
+  },
+  "gpu": {
+    "exit_code": 0,
+    "stdout": "NVIDIA GB10, 580.178.04, 12.1, [N/A], [N/A], 0 %, 10.79 W\n",
+    "stderr": ""
+  },
+  "gpu_process_allocations_mib": {
+    "exit_code": 0,
+    "stdout": "7696\n28156\n7490\n170\n14887\n35563\n",
+    "stderr": ""
+  },
+  "docker": {
+    "exit_code": 1,
+    "stdout": "\n",
+    "stderr": "permission denied while trying to connect to the docker API at unix:///var/run/docker.sock\n"
+  },
+  "vllm_start_blockers": [
+    "container_engine_access_unavailable",
+    "less_than_85_GiB_available_for_isolated_vllm_recipe"
+  ],
+  "actions": "read_only_no_jobs_stopped_no_weights_loaded"
+}

@@ -1,0 +1,96 @@
+{
+  "initiative": "GameLab-1",
+  "version": 1,
+  "policy": "No benchmark value is populated without an executable measurement. A configured provider is not a deployed model.",
+  "models": [
+    {
+      "id": "nvidia/Qwen3.8-27B-NVFP4",
+      "role": "strategic_reasoning",
+      "provider": "local_vllm",
+      "modalities": [
+        "text",
+        "image",
+        "video_sampled_frames"
+      ],
+      "license": "Apache-2.0",
+      "commercial_allowed": true,
+      "license_source": "https://huggingface.co/nvidia/Qwen3.8-27B-NVFP4",
+      "status": "blocked_capacity_and_container_access",
+      "architecture": "aarch64 / GB10; exact runtime still requires preflight",
+      "metrics": null
+    },
+    {
+      "id": "YOLOX",
+      "role": "fast_object_detection",
+      "provider": "opencv_onnx",
+      "license": "Apache-2.0 code; exact weights require review",
+      "commercial_allowed": false,
+      "license_source": "https://github.com/Megvii-BaseDetection/YOLOX/blob/main/LICENSE",
+      "status": "adapter_implemented_weights_not_installed",
+      "metrics": null
+    },
+    {
+      "id": "BAAI/bge-m3",
+      "role": "knowledge_retrieval",
+      "provider": "local_embeddings",
+      "license": "MIT",
+      "commercial_allowed": true,
+      "license_source": "https://huggingface.co/BAAI/bge-m3",
+      "status": "adapter_implemented_not_serving",
+      "embedding_dimensions": 1024,
+      "metrics": null
+    },
+    {
+      "id": "nvidia/NitroGen",
+      "role": "research_only_vision_to_action",
+      "provider": "isolated_research",
+      "license": "NVIDIA OneWay Noncommercial License",
+      "commercial_allowed": false,
+      "license_source": "https://developer.download.nvidia.com/licenses/NVIDIA-OneWay-Noncommercial-License-22Mar2022.pdf",
+      "status": "quarantined_no_weights_downloaded",
+      "metrics": null
+    },
+    {
+      "id": "GameLab-1",
+      "role": "proprietary_qa_initiative",
+      "provider": "training_pipeline",
+      "license": "914 Labs proprietary components; base-model obligations retained",
+      "commercial_allowed": false,
+      "status": "dataset_curation_no_trained_checkpoint",
+      "metrics": null
+    },
+    {
+      "id": "deterministic-browser-v1",
+      "role": "fast_gameplay",
+      "provider": "behavior_tree_state_exploration",
+      "license": "914 Labs proprietary",
+      "commercial_allowed": true,
+      "status": "seeded_benchmark_passed",
+      "metrics": {
+        "defect_recall": 1.0,
+        "false_positive_rate": 0.0,
+        "cases": 4,
+        "scope": "three seeded defects plus one healthy control; not general accuracy"
+      }
+    },
+    {
+      "id": "mistral-small3.2:24b-instruct-2506-q4_K_M",
+      "role": "interim_compatibility_benchmark_only",
+      "provider": "existing_msi_ollama_openai",
+      "license": "Apache-2.0 upstream; existing GGUF provenance requires release audit",
+      "commercial_allowed": true,
+      "license_source": "https://huggingface.co/mistralai/Mistral-Small-3.2-24B-Instruct-2506",
+      "status": "already_loaded_on_msi_not_primary_model",
+      "metrics": {
+        "accuracy": 1.0,
+        "false_positive_rate": 0.0,
+        "defect_recall": 1.0,
+        "mean_latency_seconds": 2.537821329999133,
+        "gpu_memory_bytes": null,
+        "invalid_response_rate": 0.0,
+        "cases": 2,
+        "scope": "two synthetic screenshots; not general accuracy"
+      }
+    }
+  ]
+}

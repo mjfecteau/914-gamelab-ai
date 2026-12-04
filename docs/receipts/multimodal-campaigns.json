@@ -1,0 +1,159 @@
+[
+  {
+    "id": "27a7bf7043ff5cd6f80dca19",
+    "status": "completed",
+    "model_calls": [
+      {
+        "hypotheses": [
+          "The game is currently in a playing state, and the next logical action for an explorer persona would be to collect the parcel.",
+          "The 'Trigger seeded exception' button might be a test feature and not relevant to normal gameplay."
+        ],
+        "latency_seconds": 10.189184833026957,
+        "model": "mistral-small3.2:24b-instruct-2506-q4_K_M",
+        "usage": {
+          "prompt_tokens": 1451,
+          "prompt_tokens_details": {
+            "cached_tokens": 4
+          },
+          "completion_tokens": 92,
+          "total_tokens": 1543
+        },
+        "action_applied": false,
+        "requested_step": 0
+      },
+      {
+        "hypotheses": [
+          "The game is currently in a playing state, and the next logical action for an explorer persona would be to collect the parcel.",
+          "The 'Trigger seeded exception' button might be a test feature and not relevant for normal gameplay."
+        ],
+        "latency_seconds": 7.350716374989133,
+        "model": "mistral-small3.2:24b-instruct-2506-q4_K_M",
+        "usage": {
+          "prompt_tokens": 1451,
+          "prompt_tokens_details": {
+            "cached_tokens": 1450
+          },
+          "completion_tokens": 92,
+          "total_tokens": 1543
+        },
+        "action_applied": true,
+        "requested_step": 0
+      },
+      {
+        "hypotheses": [
+          "The 'Collect parcel' button is likely the next safe action as it continues the current delivery process.",
+          "The 'Trigger seeded exception' button might be used for testing error handling, but it could disrupt the current gameplay."
+        ],
+        "latency_seconds": 8.48848145804368,
+        "model": "mistral-small3.2:24b-instruct-2506-q4_K_M",
+        "usage": {
+          "prompt_tokens": 1451,
+          "prompt_tokens_details": {
+            "cached_tokens": 167
+          },
+          "completion_tokens": 91,
+          "total_tokens": 1542
+        },
+        "action_applied": false,
+        "requested_step": 24
+      }
+    ],
+    "wall_seconds": 32.41,
+    "gameplay_actions": 68,
+    "gameplay_metrics": {
+      "time_to_first_recorded_input_seconds": 3.257427208009176,
+      "executed_gameplay_actions": 60,
+      "action_entropy_bits": 1.966575201244711,
+      "dom_state_unique_fraction": 0.3333333333333333,
+      "agent_action_failures": 0,
+      "mission_completion_rate": null,
+      "human_frustration": null,
+      "entertainment_prediction": null,
+      "human_calibration": "not_available",
+      "limitations": "DOM state diversity cannot measure canvas gameplay variety. Input time is not time to a human-meaningful interaction. Entropy is a proxy, not fun."
+    },
+    "note": "Synthetic fixture with existing Mistral fallback; not primary NVIDIA model"
+  },
+  {
+    "id": "154b33fc7612ab1b8694d049",
+    "status": "completed",
+    "model_calls": [
+      {
+        "hypotheses": [
+          "The game is currently in a playing state, and the next logical action for an explorer persona would be to collect the parcel.",
+          "The 'Collect parcel' button is available and likely the intended action to progress in the game."
+        ],
+        "latency_seconds": 10.518835375027265,
+        "model": "mistral-small3.2:24b-instruct-2506-q4_K_M",
+        "usage": {
+          "prompt_tokens": 3436,
+          "prompt_tokens_details": {
+            "cached_tokens": 4
+          },
+          "completion_tokens": 91,
+          "total_tokens": 3527
+        }
+      },
+      {
+        "hypotheses": [
+          "The game is in a playing state, and the next logical action is to collect the parcel to increase the score."
+        ],
+        "latency_seconds": 24.30893900000956,
+        "model": "mistral-small3.2:24b-instruct-2506-q4_K_M",
+        "usage": {
+          "prompt_tokens": 19539,
+          "prompt_tokens_details": {
+            "cached_tokens": 167
+          },
+          "completion_tokens": 54,
+          "total_tokens": 19593
+        }
+      },
+      {
+        "hypotheses": [
+          "Collecting parcel to increase score"
+        ],
+        "latency_seconds": 9.257564832980279,
+        "model": "mistral-small3.2:24b-instruct-2506-q4_K_M",
+        "usage": {
+          "prompt_tokens": 5960,
+          "prompt_tokens_details": {
+            "cached_tokens": 167
+          },
+          "completion_tokens": 39,
+          "total_tokens": 5999
+        }
+      },
+      {
+        "hypotheses": [
+          "The game is in a playing state, and the next logical action for an explorer persona is to collect the parcel."
+        ],
+        "latency_seconds": 23.266562166973017,
+        "model": "mistral-small3.2:24b-instruct-2506-q4_K_M",
+        "usage": {
+          "prompt_tokens": 19024,
+          "prompt_tokens_details": {
+            "cached_tokens": 167
+          },
+          "completion_tokens": 55,
+          "total_tokens": 19079
+        }
+      }
+    ],
+    "wall_seconds": 82.113,
+    "gameplay_actions": 20,
+    "gameplay_metrics": {
+      "time_to_first_recorded_input_seconds": 14.529635416984092,
+      "executed_gameplay_actions": 12,
+      "action_entropy_bits": 1.9182958340544896,
+      "dom_state_unique_fraction": 0.5,
+      "agent_action_failures": 0,
+      "mission_completion_rate": null,
+      "human_frustration": null,
+      "entertainment_prediction": null,
+      "human_calibration": "not_available",
+      "limitations": "DOM state diversity cannot measure canvas gameplay variety. Input time is not time to a human-meaningful interaction. Entropy is a proxy, not fun."
+    },
+    "note": "Synthetic fixture with existing Mistral fallback; not primary NVIDIA model"
+  }
+]

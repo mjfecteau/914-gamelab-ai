@@ -1,0 +1,45 @@
+{
+  "created": "2026-12-04T13:56:16.047149+00:00",
+  "model": "mistral-small3.2:24b-instruct-2506-q4_K_M",
+  "license": "Apache-2.0 upstream; existing GGUF provenance requires release audit",
+  "dataset_sha256": "d03470c939e6e02bf26d620235250211b59412f58ba00930d5b74aa3fcd054a7",
+  "cases": [
+    {
+      "id": "healthy-score",
+      "prediction": null,
+      "expected": false,
+      "valid": false,
+      "latency_seconds": 4.096937340000295,
+      "usage": {
+        "prompt_tokens": 1146,
+        "prompt_tokens_details": {
+          "cached_tokens": 4
+        },
+        "completion_tokens": 39,
+        "total_tokens": 1185
+      }
+    },
+    {
+      "id": "negative-score",
+      "prediction": null,
+      "expected": true,
+      "valid": false,
+      "latency_seconds": 3.9292245820033713,
+      "usage": {
+        "prompt_tokens": 1146,
+        "prompt_tokens_details": {
+          "cached_tokens": 120
+        },
+        "completion_tokens": 42,
+        "total_tokens": 1188
+      }
+    }
+  ],
+  "accuracy": 0.0,
+  "false_positive_rate": null,
+  "defect_recall": 0.0,
+  "mean_latency_seconds": 4.013080961001833,
+  "gpu_memory_bytes": null,
+  "gameplay_performance": null,
+  "scope": "labelled offline QA classification, not complete gameplay"
+}

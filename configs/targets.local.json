@@ -1,0 +1,124 @@
+{
+  "policy": "Operator-owned first-party loopback targets only; arbitrary customer URLs and uploads are disabled.",
+  "targets": [
+    {
+      "id": "delivery-lab",
+      "game": "Delivery lab detector benchmark",
+      "version": "healthy-v1",
+      "url": "http://127.0.0.1:9151/?defect=none",
+      "origin": "http://127.0.0.1:9151",
+      "trusted_first_party": true,
+      "spec": {
+        "setup": [
+          {
+            "kind": "click",
+            "selector": "#start"
+          },
+          {
+            "kind": "click",
+            "selector": "#collect"
+          }
+        ],
+        "assertions": [
+          {
+            "name": "Delivery begins",
+            "category": "playability",
+            "selector": "#state",
+            "check": "text",
+            "expected": "playing"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bangui-biker",
+      "game": "Bangui Biker",
+      "version": "render88",
+      "url": "http://127.0.0.1:9152/",
+      "origin": "http://127.0.0.1:9152",
+      "trusted_first_party": true,
+      "status": "requires_local_build_server",
+      "spec": {
+        "setup": [
+          {
+            "kind": "click",
+            "selector": "#start"
+          }
+        ],
+        "allowed_keys": [
+          "ArrowUp",
+          "ArrowLeft",
+          "ArrowRight",
+          "h"
+        ],
+        "assertions": [
+          {
+            "name": "Game canvas rendered",
+            "category": "playability",
+            "selector": "#world",
+            "check": "visible",
+            "expected": "true"
+          },
+          {
+            "name": "Score remains nonnegative",
+            "category": "progression",
+            "selector": "#score",
+            "check": "number_min",
+            "expected": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "blood-crown",
+      "game": "Blood & Crown Chess",
+      "version": "0.3.5 candidate",
+      "url": "http://127.0.0.1:9153/play/",
+      "origin": "http://127.0.0.1:9153",
+      "trusted_first_party": true,
+      "status": "requires_local_build_server",
+      "spec": {
+        "setup": [],
+        "load_timeout_ms": 120000,
+        "assertions": [
+          {
+            "name": "Unity game canvas is visible",
+            "category": "user_interface",
+            "selector": "#unity-canvas",
+            "check": "visible",
+            "expected": "true"
+          }
+        ],
+        "required_categories": [
+          "stability",
+          "playability"
+        ],
+        "ready_selector": "#unity-canvas[data-ready=\"true\"]"
+      }
+    },
+    {
+      "id": "centrafrique",
+      "game": "Centrafrique: Seven Regions",
+      "version": "0.9.1",
+      "url": "http://127.0.0.1:9154/",
+      "origin": "http://127.0.0.1:9154",
+      "trusted_first_party": true,
+      "status": "requires_local_build_server",
+      "spec": {
+        "assertions": [
+          {
+            "name": "Game interface is visible",
+            "category": "user_interface",
+            "selector": "body",
+            "check": "visible",
+            "expected": "true"
+          }
+        ],
+        "required_categories": [
+          "stability",
+          "playability"
+        ]
+      }
+    }
+  ]
+}

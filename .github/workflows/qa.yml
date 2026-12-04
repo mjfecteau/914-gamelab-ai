@@ -1,0 +1,29 @@
+name: GameLab platform checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  self-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install '.[test,chess]'
+      - run: python -m unittest discover -s tests -v
+      - run: python -m playwright install --with-deps chromium
+      - name: Verify known defect detection
+        run: |
+          python scripts/serve_build.py fixtures/seeded-game --port 9151 > /tmp/gamelab-fixture.log 2>&1 &
+          python scripts/detector_benchmark.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: seeded-defect-evidence
+          path: outputs/detector-benchmark
+          retention-days: 7

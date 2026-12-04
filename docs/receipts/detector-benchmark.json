@@ -1,0 +1,40 @@
+{
+  "suite": "seeded DOM/browser defect benchmark, not unseen game accuracy",
+  "cases": [
+    {
+      "mode": "none",
+      "run": "c734cf507df91c1a27e17d47",
+      "expected_defect": null,
+      "detected": false,
+      "false_positives": 0,
+      "status": "completed"
+    },
+    {
+      "mode": "score",
+      "run": "fd1add0be8fab7b0e492b680",
+      "expected_defect": "Collected parcel never reduces score",
+      "detected": true,
+      "false_positives": 0,
+      "status": "completed"
+    },
+    {
+      "mode": "timer",
+      "run": "51ca79ab7d80832ebb4dd989",
+      "expected_defect": "Running timer counts down",
+      "detected": true,
+      "false_positives": 0,
+      "status": "completed"
+    },
+    {
+      "mode": "crash",
+      "run": "ee99b5cfaba27900896eb223",
+      "expected_defect": "No uncaught JavaScript exceptions",
+      "detected": true,
+      "false_positives": 0,
+      "status": "completed"
+    }
+  ],
+  "known_defect_recall": 1.0,
+  "healthy_case_false_positive_rate": 0.0,
+  "limitations": "Three deliberately simple known defects, one healthy control; no estimate of real-world model accuracy."
+}

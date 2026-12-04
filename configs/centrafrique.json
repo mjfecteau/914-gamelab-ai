@@ -1,0 +1,32 @@
+{
+  "game": "Centrafrique: Seven Regions",
+  "version": "0.9.1 MSI source snapshot",
+  "url": "http://127.0.0.1:9154/game.html",
+  "steps": 12,
+  "repeats": 2,
+  "seed": 914,
+  "wait_ms": 250,
+  "setup": [
+    {
+      "kind": "click",
+      "selector": "[data-action=quick-play]"
+    }
+  ],
+  "assertions": [
+    {
+      "name": "Strategy map remains visible",
+      "category": "user_interface",
+      "selector": "svg",
+      "check": "visible",
+      "expected": "true"
+    },
+    {
+      "name": "New game can be opened through menu",
+      "category": "playability",
+      "selector": "body",
+      "check": "text",
+      "expected": "Reinforce"
+    }
+  ],
+  "build_sha256": "44533c18a92b0ab2188a406b2b50758b1b77130096150ce46763862d37bc1a54"
+}

@@ -1,0 +1,8 @@
+{
+  "scope": "local API read check, 100 requests / 10 threads; no browser/GPU capacity claim",
+  "requests": 100,
+  "successes": 100,
+  "wall_seconds": 5.181184624962043,
+  "median_seconds": 0.4664897494658362,
+  "p95_seconds": 1.0451183750410564
+}
