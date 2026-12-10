@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
+import sys
 from collections import Counter
 from pathlib import Path
 
@@ -11,8 +13,9 @@ from .domain import digest, now
 
 
 class EvidenceIndex:
-    def __init__(self):
+    def __init__(self, timeout_seconds=10):
         self.cache = {}
+        self.timeout_seconds = timeout_seconds
 
     def reference(self, path: Path) -> dict:
         path = path.absolute()
@@ -22,13 +25,27 @@ class EvidenceIndex:
         if not path.is_file() or not local_bytes(path):
             result = {"path": key, "status": "missing_or_not_local", "sha256": None}
         else:
-            checksum = hashlib.sha256()
-            with path.open("rb") as stream:
-                for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-                    checksum.update(chunk)
-            result = {"path": key, "status": "bytes_hashed", "sha256": checksum.hexdigest(), "bytes": path.stat().st_size}
+            # File-provider reads can block even with no dataless flag. Never
+            # report an interrupted hash as verification of the full artifact.
+            try:
+                process = subprocess.run([sys.executable, "-c", "import hashlib,json,sys; h=hashlib.sha256(); n=0\nwith open(sys.argv[1],'rb') as f:\n for b in iter(lambda:f.read(1048576),b''): h.update(b); n+=len(b)\nprint(json.dumps({'sha256':h.hexdigest(),'bytes':n}))", key],
+                    capture_output=True, text=True, timeout=self.timeout_seconds, check=True)
+                result = {"path": key, "status": "bytes_hashed", **json.loads(process.stdout)}
+            except (subprocess.TimeoutExpired, subprocess.CalledProcessError, OSError, ValueError):
+                result = {"path": key, "status": "read_unavailable_or_timed_out", "sha256": None}
         self.cache[key] = result
         return result
+
+    def read_text(self, path: Path):
+        if not path.is_file() or not local_bytes(path):
+            return None
+        try:
+            result = subprocess.run([sys.executable, '-c', "import sys\nwith open(sys.argv[1],'rb') as f: b=f.read(64000001)\nif len(b)>64000000: raise ValueError('Evidence text exceeds intake limit')\nsys.stdout.buffer.write(b)", str(path)],
+                capture_output=True, timeout=self.timeout_seconds, check=True)
+            return result.stdout.decode('utf-8')
+        except (subprocess.TimeoutExpired, subprocess.CalledProcessError, OSError, UnicodeError):
+            self.cache[str(path.absolute())] = {'path': str(path.absolute()), 'status': 'read_unavailable_or_timed_out', 'sha256': None}
+            return None
 
 
 def pending_case(game: str, title: str, source_kind: str, proposed_label: str, evidence: list[dict], **details) -> dict:
@@ -57,7 +74,10 @@ def runtime_cases(root: Path, index: EvidenceIndex):
         for path in sorted((root / location).glob("*/report.json")):
             if not local_bytes(path):
                 excluded.append({"source": str(path), "reason": "not_locally_readable"}); continue
-            report = json.loads(path.read_text())
+            text = index.read_text(path)
+            if text is None:
+                excluded.append({'source': str(path), 'reason': 'read_unavailable_or_timed_out'}); continue
+            report = json.loads(text)
             attempts = report.get("attempts", [])
             if report.get("status") != "completed" or len(attempts) < 2 or any(a.get("harness_error") or a.get("agent_failures") for a in attempts):
                 excluded.append({"source": str(path), "reason": "incomplete_or_degraded_execution"}); continue
@@ -106,9 +126,10 @@ def runtime_cases(root: Path, index: EvidenceIndex):
 def historical_cases(root: Path, index: EvidenceIndex):
     path = root / "knowledge/private/historical-candidates.jsonl"
     cases = []
-    if path.is_file() and local_bytes(path):
+    text = index.read_text(path)
+    if text is not None:
         reference = index.reference(path)
-        for line_number, line in enumerate(path.read_text().splitlines(), 1):
+        for line_number, line in enumerate(text.splitlines(), 1):
             claim = json.loads(line)
             cases.append(pending_case(game_name(claim.get("game_root", "")), claim["text"].splitlines()[0][:180],
                 "unverified_historical_assistant_claim", "unclassified", [{**reference, "line": line_number}],
@@ -117,8 +138,9 @@ def historical_cases(root: Path, index: EvidenceIndex):
                                   "Reject irrelevant, unsupported or sensitive material."]))
     sources = root / "knowledge/private/verified-source-extracts"
     blood = sources / "blood-crown-035-summary.json"
-    if blood.is_file() and local_bytes(blood):
-        report = json.loads(blood.read_text())
+    text = index.read_text(blood)
+    if text is not None:
+        report = json.loads(text)
         for text in report.get("resolvedFailures", []):
             cases.append(pending_case("Blood & Crown Chess", text, "source_attested_historical_summary", "reported_fix_candidate",
                 [index.reference(blood)], before_version=report.get("baseVersion"), after_version=report.get("version"),
@@ -126,8 +148,9 @@ def historical_cases(root: Path, index: EvidenceIndex):
                 after_runtime_verified=False, review_questions=["Locate the failing baseline recording/log and matching successful patched run.",
                     "Match both results to the same scenario, input and build/assembly hashes.", "This summary alone does not establish a verified fix pair."]))
     tuk = sources / "tuktuk-stock-reference.json"
-    if tuk.is_file() and local_bytes(tuk):
-        report = json.loads(tuk.read_text())
+    text = index.read_text(tuk)
+    if text is not None:
+        report = json.loads(text)
         reference = report.get("reference_regression", {})
         for text in reference.get("known_failures", []):
             cases.append(pending_case("Crazy TukTuk", text, "source_attested_historical_summary", "historical_defect_candidate",
@@ -138,10 +161,10 @@ def historical_cases(root: Path, index: EvidenceIndex):
     return cases
 
 
-def build_review_pack(root: Path, output: Path):
+def build_review_pack(root: Path, output: Path, read_timeout=10):
     root = root.resolve()
     output.mkdir(parents=True, exist_ok=False)
-    index = EvidenceIndex()
+    index = EvidenceIndex(timeout_seconds=read_timeout)
     runtime, excluded = runtime_cases(root, index)
     cases = runtime + historical_cases(root, index)
     queue = output / "review-queue.jsonl"
