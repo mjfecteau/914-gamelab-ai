@@ -17,7 +17,7 @@ SOURCE='https://github.com/NVIDIA/local-ai-inference-recipes/blob/main/models/qw
 def main():
     p=argparse.ArgumentParser();p.add_argument('--execute',action='store_true')
     p.add_argument('--image',default='nvcr.io/nvidia/vllm:26.10.pre1-py3')
-    p.add_argument('--weights',type=Path,default=Path('/home/mfecteau/Models/GameLab/Qwen3.8-27B-NVFP4'))
+    p.add_argument('--weights',type=Path,default=Path.home() / 'Models/GameLab/Qwen3.8-27B-NVFP4')
     p.add_argument('--revision',help='Exact reviewed checkpoint commit SHA')
     args=p.parse_args();receipt=probe()
     if not args.weights.is_dir():receipt['vllm_start_blockers'].append('requested_nvfp4_weights_not_staged')

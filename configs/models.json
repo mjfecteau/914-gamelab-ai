@@ -56,8 +56,21 @@
       "provider": "training_pipeline",
       "license": "914 Labs proprietary components; base-model obligations retained",
       "commercial_allowed": false,
-      "status": "dataset_curation_no_trained_checkpoint",
-      "metrics": null
+      "status": "qwen_text_reporting_baseline_completed_supervision_requires_review",
+      "metrics": null,
+      "pilot": {
+        "dataset_version": "gamelab-1-qa-brief-pilot-v3",
+        "counts": {
+          "train": 296,
+          "validation": 13,
+          "test": 100
+        },
+        "scope": "policy-assisted editorial text QA; no trained checkpoint or verified visual-defect labels",
+        "training_ready": false,
+        "model_training_performed": false,
+        "production_qualified": false,
+        "cloud_baseline_receipt": "docs/receipts/cloud-qwen27b-pilot.json"
+      }
     },
     {
       "id": "deterministic-browser-v1",
@@ -91,6 +104,53 @@
         "cases": 2,
         "scope": "two synthetic screenshots; not general accuracy"
       }
+    },
+    {
+      "id": "Qwen/Qwen3.8-27B",
+      "role": "experimental_text_qa_baseline",
+      "provider": "isolated_cloud_pytorch",
+      "modalities": [
+        "text"
+      ],
+      "license": "Apache-2.0",
+      "commercial_allowed": true,
+      "license_source": "https://huggingface.co/Qwen/Qwen3.8-27B/blob/37561816e66b5b9153b1b64c10968c18c1e6f4a0/LICENSE",
+      "revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+      "status": "baseline_evaluated_unmodified_no_lora_training",
+      "architecture": "x86_64 / A100 SM80 BF16; not an ARM64/Blackwell qualification",
+      "production_qualified": false,
+      "metrics": {
+        "scope": "editorial_text_qa_instruction_pilot",
+        "validation": {
+          "cases": 13,
+          "valid_schema_rate": 1.0,
+          "editorial_evidence_status_agreement": 1.0,
+          "completion_status_accuracy": 1.0,
+          "truncated_cases": 0,
+          "max_new_tokens": 512,
+          "wall_seconds": 100.59818343119696,
+          "amortized_seconds_per_case": 7.738321829945422,
+          "peak_cuda_allocated_bytes": 55314912768,
+          "peak_cuda_reserved_bytes": 57266929664
+        },
+        "test": {
+          "cases": 100,
+          "valid_schema_rate": 1.0,
+          "editorial_evidence_status_agreement": 0.91,
+          "completion_status_accuracy": 1.0,
+          "truncated_cases": 0,
+          "max_new_tokens": 512,
+          "wall_seconds": 709.7187159252353,
+          "amortized_seconds_per_case": 7.097187163550407,
+          "peak_cuda_allocated_bytes": 55413298176,
+          "peak_cuda_reserved_bytes": 57271123968
+        },
+        "runtime_defect_accuracy": null,
+        "false_positive_rate": null,
+        "gameplay_performance": null,
+        "process_peak_rss_bytes": 56194555904
+      },
+      "receipt": "docs/receipts/cloud-qwen27b-pilot.json"
     }
   ]
 }

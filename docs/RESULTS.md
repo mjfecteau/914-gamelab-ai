@@ -46,3 +46,61 @@ The current MSI memory snapshot later fell to roughly 14 GiB available while exi
 GitHub CI initially passed all 26 platform checks but failed to launch downloaded Chromium under the Ubuntu runner sandbox policy. Using the runner's installed Chrome resolved it without disabling sandboxing: [run 47352452018 passed](https://github.com/mjfecteau/914-gamelab-ai/actions/runs/47352452018). Local launcher testing also now uses automatic installed-browser selection; no browser environment override is required on the verified Mac/MSI.
 
 Dataset preparation follow-up: a private evidence review pack contains 134 pending candidates (35 runtime candidates across 18 scenario families, 95 historical assistant claims, two reported fix candidates and two historical stock failures). It references 81 hashed readable files and excludes three incomplete/degraded runs. No new training approval, human review or split assignment is inferred. The platform suite now has 31 passing tests, including five checks for review quarantine, missing evidence, historical-fix limitations, preservation of existing review packs and exclusion of harness failures. See DATA_COLLECTION_PLAN.md for the collection and held-out evaluation workflow.
+
+## Crazy TukTuk native benchmark — 5 December 2026
+
+The new first-party Mac adapter completed six native runs against the existing
+player: two contract suites, two recovery suites and two 45-second naturally driven
+routes. All required attempts produced valid reports without detected runtime
+exceptions. Across 82 executed checks, 74 passed and eight failed: four contract
+expectations failed in both repetitions (boarding depart, destination payment,
+timeout transition and camera proximity). These are reproduced check failures
+with unestablished cause, not four independently confirmed game defects.
+
+Recovery passed 14/14 checks in both runs. Each natural route passed 7/7 checks,
+physically travelled about 385.6 metres and completed one delivery. Reported money
+was 1,324 / 1,326 XAF, including any bonuses. Mean frame time was 17.21 / 17.05 ms
+on Apple M5 at a requested 1440×900; these are capped Mac samples, not phone FPS.
+
+The complete 173-file app manifest (3,994,736,605 bytes) was unchanged before and
+after execution. Build digest:
+`7452c71a16e23a7308f25ffdd0d58eba3a6888d8cd1b8091a900c1acbff24839`.
+Source/build parity is not inferred. Eighteen actual native screenshots were
+captured; their review queue has no automatically approved visual labels, rights,
+training eligibility or split assignments. The full Python suite passed 64 tests,
+including 14 new native-runner checks, after the missing chess dependency was
+installed into the temporary verification environment.
+
+Evidence: `outputs/crazy-tuktuk-native/20261205-baseline-02/report.html`, its JSON,
+raw suite reports, player logs, screenshots, build manifest and unit-test receipt.
+The interrupted `20261205-baseline-01` remains separate and excluded from final
+acceptance. No source game was modified or rebuilt.
+
+The read-only MSI check found the primary Qwen endpoint unavailable and about
+14.2 GiB unified memory available. No Qwen visual baseline, fine-tuning, cloud GPU
+rental or training-accuracy improvement is claimed. This benchmark provides the
+first actual native evidence for the next reviewed evaluation set; the earlier
+browser-only phase's Crazy TukTuk limitation remains historically accurate.
+
+
+## Crazy TukTuk Vast baseline — 5 December 2026
+
+The subsequent authorized cloud evaluation completed on Vast instance 64295326,
+using an NVIDIA A100 80 GB and Qwen/Qwen3.5-9B revision
+`c202236235762e1c871ad0ccb60c8ee5ba337b9a`. It evaluated all 18 saved native
+screenshots in 226.24 seconds (mean case latency 11.27 seconds), producing 17
+valid JSON responses and one truncated invalid response. Peak Torch allocation
+was 17.83 GiB. This is inference only: no fine-tuning, trained checkpoint,
+reviewed labels, detection accuracy or recall is claimed.
+
+The model produced possible false alarms about arcade vehicle speed and confused
+Bangui with French “banque” in the truncated response. These remain unreviewed
+hypotheses. An initial optional Hub-kernel ABI failure was preserved; the successful
+retry used PyTorch CUDA/SDPA with Hub kernels disabled. The downloaded archive and
+all eight manifest files were checksum-verified, with all 18 input/output IDs matched.
+
+The GPU was verified stopped afterward. Vast displayed $24.60 remaining from the
+$25 credit (billing may lag). Stopped disk storage was quoted at $0.023/hour;
+permanent destruction is awaiting user confirmation. Evidence and rendered report:
+`outputs/crazy-tuktuk-vast/20261205-a100-evaluation/report.html`.
+The earlier no-cloud statement describes the native benchmark's earlier stage.

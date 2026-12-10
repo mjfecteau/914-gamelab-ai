@@ -2,6 +2,10 @@
 
 GameLab-1 is a proprietary 914 Labs initiative, not a trained checkpoint. Its first deliverable is a provenance-aware QA system and curated dataset pipeline. No training, LoRA adapter, improved accuracy, RL reward or fine-tuned model is claimed.
 
+The [4 December pilot preparation report](PILOT_2026-12-04.md) records the staged text QA-brief draft (296 train, 13 validation, 100 held-out), source/quality checks and actual MSI launch blockers. This is policy-assisted editorial supervision, not a verified visual-bug dataset. The exact-primary-model baseline evaluated zero cases because its endpoint was unavailable; training remains disabled.
+
+The [A100 cloud baseline report](CLOUD_PILOT_2026-12-05.md) records 13 validation and 100 held-out text briefs using the unmodified BF16 Qwen base. No tuning ran. Reporting checks passed, but semantic overreach and questionable provisional labels require review before supervision is training-ready. This does not resolve the MSI primary-model startup blockers.
+
 See [the data collection and review plan](DATA_COLLECTION_PLAN.md) for evidence sources, game-specific scenarios, labels, fix-pair verification and held-out evaluation. `scripts/prepare_dataset_review.py` builds a private review queue without automatically approving historical claims or training rights.
 
 The intended primary model is NVIDIA Qwen3.8-27B NVFP4. The official card lists text/image/video inputs, Linux/Blackwell support and Apache-2.0 terms. The exact single-Spark recipe uses the NGC `26.10.pre1-py3` vLLM image, specific SM12x kernel settings and 0.60 memory utilization; its warnings report failed startup at larger budgets. `scripts/start_msi_vllm.py` preserves the relevant kernel selection while proposing 8K context and two concurrent sequences without the optional DFlash checkpoint. These changes require real startup and multimodal smoke tests before qualification. No tested result is inferred from NVIDIA's reference measurements.
