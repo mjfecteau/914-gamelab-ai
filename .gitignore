@@ -13,3 +13,6 @@ knowledge/private/
 training/datasets/
 *.egg-info/
 infrastructure/postgres/
+build/
+dist/
+.pytest_cache/
