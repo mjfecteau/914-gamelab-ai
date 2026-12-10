@@ -58,4 +58,6 @@ node --check dashboard/app.js
 .venv/bin/python scripts/e2e_dashboard.py
 ```
 
+The [10 December native fix comparison](docs/NATIVE_FIX_PAIRS_2026-12-10.md) adds repeated Crazy TukTuk recovery evidence and a controlled Blood & Crown modal-input reversion, with a private, test-only evidence validator: `python -m gamelab fix-benchmark --help`.
+
 Do not infer 914 game accuracy from the synthetic detector benchmark. See [actual results](docs/RESULTS.md), [architecture](docs/ARCHITECTURE.md), [operations](docs/OPERATIONS.md), [security](docs/SECURITY.md), [model/training plan](docs/GAMELAB-1.md), [historical lessons](knowledge/LESSONS.md), and [remaining work](docs/ROADMAP.md).

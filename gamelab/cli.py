@@ -96,6 +96,9 @@ def main():
     native.add_argument("--manifest", type=Path, default=Path("configs/crazy-tuktuk-native.json"))
     native.add_argument("--output", type=Path, required=True)
     native.add_argument("--trusted-first-party", action="store_true")
+    pairs = commands.add_parser("fix-benchmark", help="Verify repeated private native fix evidence and seal a test-only benchmark")
+    pairs.add_argument("--pair", nargs=2, action="append", required=True, metavar=("MANIFEST", "SHA256"))
+    pairs.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.command == "serve":
         import uvicorn
@@ -131,6 +134,9 @@ def main():
                           "report": str(args.output / "report.html")}))
         if result["status"] != "passed_configured_checks":
             raise SystemExit(2)
+    elif args.command == "fix-benchmark":
+        from .fix_pairs import build_fix_benchmark
+        print(json.dumps(build_fix_benchmark(args.pair, args.output), indent=2))
     else:
         import importlib.metadata
         import shutil

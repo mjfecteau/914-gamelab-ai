@@ -104,3 +104,8 @@ $25 credit (billing may lag). Stopped disk storage was quoted at $0.023/hour;
 permanent destruction is awaiting user confirmation. Evidence and rendered report:
 `outputs/crazy-tuktuk-vast/20261205-a100-evaluation/report.html`.
 The earlier no-cloud statement describes the native benchmark's earlier stage.
+
+
+## Repeated native fix evidence — 10 December 2026
+
+The [native fix comparison report](NATIVE_FIX_PAIRS_2026-12-10.md) records two runs per build for Crazy TukTuk recovery and Blood & Crown modal-input integration. Fifteen held-out comparison cases contain six fail-to-pass assertions and nine healthy controls, conservatively grouped into two evidence families. Blood & Crown uses a controlled fix reversion, not a recovered historical failing release. The local platform suite passed 83 tests. No model training or model-accuracy result is claimed.

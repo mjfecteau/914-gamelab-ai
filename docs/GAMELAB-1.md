@@ -2,6 +2,8 @@
 
 GameLab-1 is a proprietary 914 Labs initiative, not a trained checkpoint. Its first deliverable is a provenance-aware QA system and curated dataset pipeline. No training, LoRA adapter, improved accuracy, RL reward or fine-tuned model is claimed.
 
+The [10 December repeated native comparisons](NATIVE_FIX_PAIRS_2026-12-10.md) provide 15 held-out comparison cases across two evidence families: six fail-to-pass assertions and nine healthy controls. Blood & Crown uses an explicitly labelled controlled fix reversion. These remain private test evidence with no automatic human label approval or training eligibility; they do not establish model performance.
+
 The [4 December pilot preparation report](PILOT_2026-12-04.md) records the staged text QA-brief draft (296 train, 13 validation, 100 held-out), source/quality checks and actual MSI launch blockers. This is policy-assisted editorial supervision, not a verified visual-bug dataset. The exact-primary-model baseline evaluated zero cases because its endpoint was unavailable; training remains disabled.
 
 The [A100 cloud baseline report](CLOUD_PILOT_2026-12-05.md) records 13 validation and 100 held-out text briefs using the unmodified BF16 Qwen base. No tuning ran. Reporting checks passed, but semantic overreach and questionable provisional labels require review before supervision is training-ready. This does not resolve the MSI primary-model startup blockers.
