@@ -91,6 +91,11 @@ def main():
     replay = commands.add_parser("replay"); replay.add_argument("report"); replay.add_argument("--output", default="data/replays"); replay.add_argument("--trusted-first-party", action="store_true")
     compare = commands.add_parser("compare"); compare.add_argument("previous"); compare.add_argument("current")
     doctor = commands.add_parser("doctor")
+    native = commands.add_parser("native-tuktuk", help="Run the trusted first-party Mac native benchmark")
+    native.add_argument("--app", type=Path, required=True)
+    native.add_argument("--manifest", type=Path, default=Path("configs/crazy-tuktuk-native.json"))
+    native.add_argument("--output", type=Path, required=True)
+    native.add_argument("--trusted-first-party", action="store_true")
     args = parser.parse_args()
     if args.command == "serve":
         import uvicorn
@@ -118,6 +123,14 @@ def main():
     elif args.command == "compare":
         from .engine import compare_runs
         print(json.dumps(compare_runs(json.loads(Path(args.previous).read_text()), json.loads(Path(args.current).read_text())), indent=2))
+    elif args.command == "native-tuktuk":
+        from .native_tuktuk import run_benchmark
+        result = run_benchmark(args.app, args.manifest, args.output, args.trusted_first_party)
+        print(json.dumps({"status": result["status"], "findings": len(result["findings"]),
+                          "visual_cases_pending_review": result["visual_cases_pending_review"],
+                          "report": str(args.output / "report.html")}))
+        if result["status"] != "passed_configured_checks":
+            raise SystemExit(2)
     else:
         import importlib.metadata
         import shutil

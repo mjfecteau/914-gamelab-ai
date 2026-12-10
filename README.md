@@ -31,6 +31,14 @@ The background worker is off by default. A queued campaign without a worker is v
 
 ## Execute and replay a campaign
 
+Crazy TukTuk also has an operator-only Mac native benchmark for the existing Unity
+player: `python gamelab/native_tuktuk.py --app '/path/to/Crazy TukTuk.app' --output
+outputs/crazy-tuktuk-native/NEW-RUN-ID --trusted-first-party`. It repeats native
+contracts, recovery fixtures and a naturally driven route, preserves hashed
+evidence, and prepares pending visual-review cases. See the
+[scope and results](docs/CRAZY_TUKTUK_BENCHMARK.md). It is separate from the browser
+worker and does not imply customer-build isolation or trained AI gameplay.
+
 ```sh
 .venv/bin/python -m gamelab run configs/seeded-healthy.json \
   --origin http://127.0.0.1:9151 --trusted-first-party

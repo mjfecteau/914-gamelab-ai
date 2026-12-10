@@ -1,0 +1,84 @@
+{
+  "model": "Qwen/Qwen3.8-27B",
+  "revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+  "format": "BF16 training base, not NVIDIA NVFP4 serving",
+  "license": "Apache-2.0",
+  "data_manifest_sha256": "558d6bd0a85ca797ce407c2573b3001b86e2017f40b82c3539dd515e8ff12f51",
+  "scope": "editorial_text_qa_instruction_pilot",
+  "started_at": "2026-12-05T22:48:36.680686+00:00",
+  "finished_at": "2026-12-05T23:02:35.419440+00:00",
+  "elapsed_seconds": 838.7388412430882,
+  "model_training_performed": false,
+  "optimizer_steps": 0,
+  "baseline_validation_loss": {
+    "assistant_token_nll": 1.76752490812624,
+    "assistant_tokens": 1278,
+    "examples": 13
+  },
+  "baseline_validation": {
+    "cases": 13,
+    "valid_schema_rate": 1.0,
+    "editorial_evidence_status_agreement": 1.0,
+    "completion_status_accuracy": 1.0,
+    "truncated_cases": 0,
+    "max_new_tokens": 512,
+    "wall_seconds": 100.59818343119696,
+    "amortized_seconds_per_case": 7.738321829945422,
+    "peak_cuda_allocated_bytes": 55314912768,
+    "peak_cuda_reserved_bytes": 57266929664
+  },
+  "baseline_test": {
+    "cases": 100,
+    "valid_schema_rate": 1.0,
+    "editorial_evidence_status_agreement": 0.91,
+    "completion_status_accuracy": 1.0,
+    "truncated_cases": 0,
+    "max_new_tokens": 512,
+    "wall_seconds": 709.7187159252353,
+    "amortized_seconds_per_case": 7.097187163550407,
+    "peak_cuda_allocated_bytes": 55413298176,
+    "peak_cuda_reserved_bytes": 57271123968
+  },
+  "training_decision": {
+    "train": false,
+    "rule": "Train only when the validation schema/completion rubric is unmet; provisional editorial-status agreement is diagnostic, not a reason to train. One epoch and hyperparameters fixed before held-out evaluation."
+  },
+  "status": "baseline_meets_narrow_pilot_rubric_training_not_needed",
+  "false_positive_rate": null,
+  "runtime_defect_accuracy": null,
+  "gameplay_performance": null,
+  "process_peak_rss_bytes": 56194555904,
+  "production_qualified": false,
+  "license_source": "https://huggingface.co/Qwen/Qwen3.8-27B/blob/37561816e66b5b9153b1b64c10968c18c1e6f4a0/LICENSE",
+  "gpu": {
+    "name": "NVIDIA A100 80GB PCIe",
+    "free_before_bytes": 84649377792,
+    "total_bytes": 85094825984,
+    "torch": "2.14.0a0+4fdf77b940.nv26.08",
+    "cuda": "13.4"
+  },
+  "dataset_counts": {
+    "train": 296,
+    "validation": 13,
+    "test": 100
+  },
+  "results_bundle_sha256": "e86a17923ab2bdc36ec39798c51c9df74b3c616c71caf09d65581ddf22c7c45e",
+  "verified_result_files": 32,
+  "job_receipt_sha256": "14a5064e77d741adf47d1e333caa047eb71c30d7b477396450d2441342348e07",
+  "checks": {
+    "unit_tests_passed": 5,
+    "strict_field_conformance": {
+      "validation": 13,
+      "test": 100
+    },
+    "held_out_ids_and_recorded_grades_recomputed": true,
+    "lora_gpu_training_executed": false
+  },
+  "review": {
+    "validation_agent_review_candidates": 1,
+    "held_out_provisional_label_disagreements": 9,
+    "independent_human_adjudication": false,
+    "held_out_cases_added_to_training": false
+  },
+  "post_run_code_change": "Local runner now additionally requires human-adjudicated training supervision and commercial rights bound to the train split hash. This guard was unit-tested after the cloud baseline; the A100 executed the frozen source archived in the result bundle."
+}

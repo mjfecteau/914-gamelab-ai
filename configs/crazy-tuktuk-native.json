@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "game": "Crazy TukTuk",
+  "benchmark_version": "crazy-tuktuk-native-v1",
+  "width": 1440,
+  "height": 900,
+  "repeats": 2,
+  "timeout_seconds": 150,
+  "suites": ["contracts", "recovery", "delivery"],
+  "required_coverage": ["contracts", "recovery", "delivery"],
+  "limits": [
+    "Fixture pickup/drop-off uses explicit placement; it does not establish naturally driven delivery.",
+    "The delivery route uses the existing native deterministic driver, not an AI driving policy.",
+    "No physical phone, save/load, human visual quality, or full-game completion certification."
+  ]
+}

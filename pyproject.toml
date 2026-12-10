@@ -15,7 +15,8 @@ vision = ["opencv-python-headless>=4.10,<6", "onnxruntime>=1.20,<2"]
 training = ["torch>=2.5,<3", "gymnasium>=1,<2", "stable-baselines3>=2.5,<3", "transformers>=4.51,<6", "peft>=0.15,<1", "datasets>=3,<5", "accelerate>=1,<2"]
 retrieval = ["sentence-transformers>=3,<6"]
 chess = ["python-chess>=1.999,<2"]
-test = ["httpx>=0.28,<1"]
+test = ["httpx>=0.28,<1", "zstandard>=0.23,<1"]
+history = ["zstandard>=0.23,<1"]
 
 [project.scripts]
 gamelab = "gamelab.cli:main"
