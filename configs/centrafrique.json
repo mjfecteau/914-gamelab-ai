@@ -21,7 +21,7 @@
       "expected": "true"
     },
     {
-      "name": "New game can be opened through menu",
+      "name": "Reinforcement phase appears after quick play",
       "category": "playability",
       "selector": "body",
       "check": "text",
