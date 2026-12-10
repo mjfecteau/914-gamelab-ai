@@ -6,6 +6,9 @@ import re
 from pathlib import Path
 from .domain import digest, now
 
+def seal_digest(manifest):
+    return digest({k: manifest[k] for k in ['seed', 'queue_sha256', 'assignment', 'counts', 'independent_groups']})
+
 
 def keys(row):
     return [('family', row['family_id'])] + [('source', e['path']) for e in row.get('evidence', []) if e.get('path')] + [('artifact', e['sha256']) for e in row.get('evidence', [])
@@ -52,16 +55,19 @@ def seal_cases(cases: list[dict], output: Path, seed='gamelab-1-v1'):
             and r.get('rights') == 'commercial_approved' and r.get('review_status') == 'approved' for r in cases),
         'training_ready': False,
         'note': 'Reservations do not approve labels or rights. No model was trained or evaluated by this operation.'}
+    manifest['seal_sha256'] = seal_digest(manifest)
     output.mkdir(parents=True, exist_ok=False)
     (output / 'cases.jsonl').write_text(queue, encoding='utf-8')
     (output / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
     return manifest
 
 
-def verify_seal(output: Path):
+def verify_seal(output: Path, expected_hash=None):
     manifest = json.loads((output / 'manifest.json').read_text(encoding='utf-8'))
     if hashlib.sha256((output / 'cases.jsonl').read_bytes()).hexdigest() != manifest['queue_sha256']:
         raise ValueError('Sealed cases changed; do not reuse this benchmark')
+    if seal_digest(manifest) != manifest.get('seal_sha256') or expected_hash and manifest.get('seal_sha256') != expected_hash:
+        raise ValueError('Sealed assignments changed; do not reuse this benchmark')
     cases = [json.loads(s) for s in (output / 'cases.jsonl').read_text(encoding='utf-8').splitlines()]
     assignment = manifest['assignment']
     if set(assignment) != {r['id'] for r in cases}:
