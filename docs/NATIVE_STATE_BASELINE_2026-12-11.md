@@ -173,6 +173,11 @@ The local platform suite passed **93 tests**, including ten tests for observable
 predicates, answer separation, external seals, abstentions, model identity,
 timeouts, lossless continuation and deterministic uncertainty.
 
+The initial GitHub run also passed all 93 tests, then failed with a package
+repository 403 during redundant browser dependency installation. CI now uses
+the already required vendor-packaged Chrome directly. The same seeded browser
+benchmark and Chromium sandbox requirement remain active.
+
 The decision is to keep explicit predicates authoritative and reserve models
 for investigation and reasoning that those predicates cannot resolve. More
 independent, reviewed visual/temporal evidence is needed before a training
