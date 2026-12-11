@@ -19,3 +19,18 @@ Model service substitution is explicit through `GAMELAB_REASONING_URL` / `GAMELA
 `scripts/retention.py` prints candidates only and deletes nothing. Preserve project history, the external storage maps, original evidence, archive indexes and search helper. Local generated runs are not independent backups. Record material new data/dependency/model placement in both authoritative storage-map files, retaining their other entries.
 
 A dedicated rootless PostgreSQL 16.15 / pgvector 0.6.0 preview is staged under `/home/mfecteau/projects/914-gamelab-ai/infrastructure/postgres/`. Official Ubuntu ARM64 packages were downloaded and extracted, not installed system-wide. The generated private copy of `vector.control` points to its relocated library; its original and source packages are retained. Restart with `scripts/bootstrap_postgres_user.py --root infrastructure/postgres --execute`. `connection.json` is 0600 and never committed or printed. Do not copy it to the Mac or put its URL in shell arguments. PostgreSQL listens only on MSI loopback 9143; use an SSH tunnel and a protected process environment if connecting from Mac. `scripts/check_postgres.py` is an operator-only integration test and provisions the separate non-owner test role. This is a preview cluster, not a qualified commercial database service.
+
+## Private owner review worksheet
+
+Use `python scripts/build_owner_review.py --help`. Supply private case JSONL
+files, a locally downloaded Bootstrap 5.3.9 stylesheet matching the pinned SRI,
+and a new output directory outside Git. Optional media JSON contains a
+`collections` array with titles, notes and `assets` (`path`, `sha256`, `label`).
+The worksheet copies only checked JSON/log/text reports and selected media;
+keep the entire output private. Open `index.html` locally, inspect the evidence,
+record labels and source rights, then export before closing the tab. Exporting
+does not update a sealed pack, authenticate an owner, or approve training.
+
+The pinned [Qwen readiness report](QWEN_READINESS_2026-12-11.md) documents the
+operator gate. After any disconnect, reconcile the process, boot state, partial
+bytes and receipts before resuming a download. A partial file is not a model.

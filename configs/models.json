@@ -15,15 +15,22 @@
       "license": "Apache-2.0",
       "commercial_allowed": true,
       "license_source": "https://huggingface.co/nvidia/Qwen3.8-27B-NVFP4",
-      "status": "blocked_capacity_and_container_access",
+      "status": "blocked_capacity_container_access_and_host_stability",
       "architecture": "aarch64 / GB10; exact runtime still requires preflight",
       "metrics": null,
       "latest_preflight": {
         "date": "2026-12-11",
         "configured_endpoint_available": false,
         "cases_evaluated": 0,
-        "unrelated_workloads_preserved": true
-      }
+        "unrelated_workloads_preserved": true,
+        "checkpoint_download_completion_verified": false,
+        "image_manifest_linux_arm64_verified": true,
+        "image_installed": false,
+        "runtime_qualified": false
+      },
+      "revision": "482ca0f3832238542f8f5295dde86b5f22711d80",
+      "image": "sha256:d661e4dc3972b9a3529f195fc404831e9e140863875b57a4e9013fac575f2ec9",
+      "qualification_receipt": "docs/receipts/qwen-readiness-20261211.json"
     },
     {
       "id": "YOLOX",

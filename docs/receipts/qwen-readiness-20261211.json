@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-11",
+  "model": "nvidia/Qwen3.8-27B-NVFP4",
+  "revision": "482ca0f3832238542f8f5295dde86b5f22711d80",
+  "status": "blocked_capacity_container_access_and_host_stability",
+  "hardware_observed": {
+    "os": "Linux",
+    "architecture": "aarch64",
+    "gpu": "NVIDIA GB10",
+    "compute_capability": "12.1",
+    "driver": "580.178.04",
+    "available_system_memory_gib_approx": 11,
+    "aggregate_gpu_utilization_percent": 96,
+    "attribution": "Shared host; not GameLab model allocation"
+  },
+  "checkpoint": {
+    "expected_files": 16,
+    "expected_bytes": 21944962547,
+    "last_reconciled_utc": "2026-12-11T19:31:26.352518+00:00",
+    "last_reconciled_first_shard_partial_bytes": 2218786816,
+    "original_download_process_stopped": true,
+    "detached_continuation_requested": true,
+    "continuation_current_state_verified": true,
+    "completion_verified": false,
+    "partial_is_not_a_verified_checkpoint": true,
+    "continuation_process_stopped": true,
+    "host_restart_observed": true,
+    "host_restart_cause": "unverified",
+    "download_restarted_after_repeated_interruption": false
+  },
+  "container_image": {
+    "checked_utc": "2026-12-11T18:59:00.858729+00:00",
+    "tag": "nvcr.io/nvidia/vllm:26.10.pre1-py3",
+    "index_digest": "sha256:cb38bbefdbc3e9fe045f931dd72cbd58cd48985c7e09916bcc6c15c10f39b929",
+    "arm64_digest": "sha256:d661e4dc3972b9a3529f195fc404831e9e140863875b57a4e9013fac575f2ec9",
+    "config_digest": "sha256:bf78ec3bc7dad0cc72c99973b3306a5b6cc270f091164565efee6e931e38df71",
+    "architecture": "arm64",
+    "os": "linux",
+    "compressed_layer_bytes": 11228719186,
+    "layer_count": 45,
+    "digest_content_verified": true,
+    "downloaded_layers": false,
+    "runtime_executed": false,
+    "provenance": "Successful remote registry probe output; original local receipt transfer was empty and is not treated as verified."
+  },
+  "runtime": {
+    "image_pulled": false,
+    "inference_started": false,
+    "image_and_video_inference_tested": false,
+    "cases_evaluated": 0,
+    "training_performed": false,
+    "incremental_gpu_memory_bytes": null
+  },
+  "owner_review": {
+    "comparison_cases": 25,
+    "evidence_reports": 44,
+    "media_assets": 4,
+    "human_approved": 0,
+    "training_eligible": 0,
+    "real_review_decisions_recorded": 0
+  },
+  "visual_evidence": {
+    "standalone_screenshots_inspected": 2,
+    "paired_video_files_checksum_verified": 2,
+    "video_contents_inspected": true,
+    "new_independent_training_examples": 0,
+    "video_inspection_scope": "14 sampled visual frames per clip; no audio, not uninterrupted playback",
+    "confirmed_video_fix_labels": 0,
+    "legacy_event_alignment_flagged": true
+  },
+  "unrelated_workloads_stopped": false,
+  "account_permissions_changed": false,
+  "post_restart_preflight": {
+    "checked_utc": "2026-12-11T19:31:26.352518+00:00",
+    "available_system_memory_bytes": 35794731008,
+    "blockers": [
+      "insufficient_available_unified_memory",
+      "docker_access_unavailable",
+      "exact_checkpoint_not_staged"
+    ],
+    "inference_started": false
+  },
+  "verification": {
+    "unit_tests_passed": 104,
+    "owner_worksheet_browser_checks": "Desktop 1440px, mobile 390px; filters, synthetic JSON export, zero external requests or page errors",
+    "real_case_decisions_recorded": 0
+  }
+}
