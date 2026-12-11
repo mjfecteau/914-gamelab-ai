@@ -62,4 +62,6 @@ The [10 December native fix comparison](docs/NATIVE_FIX_PAIRS_2026-12-10.md) add
 
 The [11 December evidence review and baseline](docs/NATIVE_STATE_BASELINE_2026-12-11.md) records 16/18 model-oracle agreement, two missed defects, an 18/18 deterministic comparator and ten additional preserved component comparisons. All remain test-only; no training ran. Use `python -m gamelab.native_state --help` for the answer-separated evaluation workflow.
 
+The [primary Qwen readiness and offline owner review report](docs/QWEN_READINESS_2026-12-11.md) records pinned model/image metadata, interrupted weight staging, current launch blockers and the tested private review worksheet. It includes no primary-model inference or training result.
+
 Do not infer 914 game accuracy from the synthetic detector benchmark. See [actual results](docs/RESULTS.md), [architecture](docs/ARCHITECTURE.md), [operations](docs/OPERATIONS.md), [security](docs/SECURITY.md), [model/training plan](docs/GAMELAB-1.md), [historical lessons](knowledge/LESSONS.md), and [remaining work](docs/ROADMAP.md).
