@@ -17,7 +17,13 @@
       "license_source": "https://huggingface.co/nvidia/Qwen3.8-27B-NVFP4",
       "status": "blocked_capacity_and_container_access",
       "architecture": "aarch64 / GB10; exact runtime still requires preflight",
-      "metrics": null
+      "metrics": null,
+      "latest_preflight": {
+        "date": "2026-12-11",
+        "configured_endpoint_available": false,
+        "cases_evaluated": 0,
+        "unrelated_workloads_preserved": true
+      }
     },
     {
       "id": "YOLOX",
@@ -56,7 +62,7 @@
       "provider": "training_pipeline",
       "license": "914 Labs proprietary components; base-model obligations retained",
       "commercial_allowed": false,
-      "status": "qwen_text_reporting_baseline_completed_supervision_requires_review",
+      "status": "native_telemetry_baseline_and_component_evidence_no_training",
       "metrics": null,
       "pilot": {
         "dataset_version": "gamelab-1-qa-brief-pilot-v3",
@@ -70,6 +76,19 @@
         "model_training_performed": false,
         "production_qualified": false,
         "cloud_baseline_receipt": "docs/receipts/cloud-qwen27b-pilot.json"
+      },
+      "native_evidence": {
+        "comparison_cases": 25,
+        "separate_frozen_packs": [
+          15,
+          10
+        ],
+        "human_reviewed": 0,
+        "training_approved": 0,
+        "model_training_performed": false,
+        "baseline_observations": 18,
+        "baseline_scope": "Machine-oracle text telemetry/input-state reasoning; not visual accuracy.",
+        "receipt": "docs/receipts/native-state-baseline-20261211.json"
       }
     },
     {
@@ -89,11 +108,11 @@
     {
       "id": "mistral-small3.2:24b-instruct-2506-q4_K_M",
       "role": "interim_compatibility_benchmark_only",
-      "provider": "existing_msi_ollama_openai",
+      "provider": "existing_local_llamacpp_openai",
       "license": "Apache-2.0 upstream; existing GGUF provenance requires release audit",
       "commercial_allowed": true,
       "license_source": "https://huggingface.co/mistralai/Mistral-Small-3.2-24B-Instruct-2506",
-      "status": "already_loaded_on_msi_not_primary_model",
+      "status": "existing_base_evaluated_text_telemetry_scope_unqualified",
       "metrics": {
         "accuracy": 1.0,
         "false_positive_rate": 0.0,
@@ -103,7 +122,22 @@
         "invalid_response_rate": 0.0,
         "cases": 2,
         "scope": "two synthetic screenshots; not general accuracy"
-      }
+      },
+      "benchmarks": [
+        {
+          "id": "native-state-20261211",
+          "scope": "Exploratory text telemetry/state classification with machine-oracle labels, not human-labelled visual QA accuracy.",
+          "cases": 18,
+          "evidence_families": 2,
+          "accuracy": 0.8888888888888888,
+          "defect_recall": 0.5,
+          "false_positive_rate": 0.0,
+          "mean_latency_seconds": 13.3575601987185,
+          "gpu_memory_bytes": null,
+          "production_qualified": false,
+          "receipt": "docs/receipts/native-state-baseline-20261211.json"
+        }
+      ]
     },
     {
       "id": "Qwen/Qwen3.8-27B",
