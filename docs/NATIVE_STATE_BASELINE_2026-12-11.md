@@ -176,7 +176,8 @@ timeouts, lossless continuation and deterministic uncertainty.
 The initial GitHub run also passed all 93 tests, then failed with a package
 repository 403 during redundant browser dependency installation. CI now uses
 the already required vendor-packaged Chrome directly. The same seeded browser
-benchmark and Chromium sandbox requirement remain active.
+benchmark and Chromium sandbox requirement remain active. Playwright's separate
+video encoder is installed explicitly so gameplay recording stays enabled.
 
 The decision is to keep explicit predicates authoritative and reserve models
 for investigation and reasoning that those predicates cannot resolve. More
