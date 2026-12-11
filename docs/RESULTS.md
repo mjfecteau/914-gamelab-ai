@@ -109,3 +109,8 @@ The earlier no-cloud statement describes the native benchmark's earlier stage.
 ## Repeated native fix evidence — 10 December 2026
 
 The [native fix comparison report](NATIVE_FIX_PAIRS_2026-12-10.md) records two runs per build for Crazy TukTuk recovery and Blood & Crown modal-input integration. Fifteen held-out comparison cases contain six fail-to-pass assertions and nine healthy controls, conservatively grouped into two evidence families. Blood & Crown uses a controlled fix reversion, not a recovered historical failing release. The local platform suite passed 83 tests. No model training or model-accuracy result is claimed.
+
+
+## Native telemetry/state baseline — 11 December 2026
+
+The [evidence review and baseline report](NATIVE_STATE_BASELINE_2026-12-11.md) records 16/18 correct model classifications, two of four defects detected, zero false positives on 14 healthy observations and 100% decision coverage. This is machine-oracle agreement on a tiny correlated text telemetry/input-state set, not human-reviewed visual QA accuracy. An explicit deterministic comparator passed all 18. One timed-out request was reconciled; all 14 completed answers were retained and only four unfinished IDs continued. Ten additional component comparisons from Centrafrique and Bangui Biker were reserved separately for tests. No model training ran. The local platform suite passed 93 tests.
