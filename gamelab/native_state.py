@@ -271,31 +271,36 @@ def local_endpoint(endpoint):
     if not allowed: raise ValueError('Evaluation must use local inference')
 
 
-def request_body(row, model):
-    return {'model':model,'messages':messages(row),'temperature':0,'seed':914,'max_tokens':256,
+def request_body(row, model, profile="legacy"):
+    body={'model':model,'messages':messages(row),'temperature':0,'seed':914,'max_tokens':256,
             'stream':False,'response_format':{'type':'json_object'},'cache_prompt':False}
+    if profile=='vllm_qwen_nonthinking_v1':
+        body.pop('cache_prompt');body['chat_template_kwargs']={'enable_thinking':False}
+    elif profile!='legacy':raise ValueError('Unknown request profile')
+    return body
 
 
 def evaluate(bundle: Path, output: Path, *, expected_seal, endpoint, model, timeout=90, max_seconds=600,
-             resume_from: Path | None=None, expected_resume_sha256=None):
+             resume_from: Path | None=None, expected_resume_sha256=None, request_profile="legacy"):
     manifest, inputs, gold=verify_bundle(bundle,expected_seal)
     local_endpoint(endpoint)
-    if len(inputs)>64 or timeout<1 or timeout>120 or max_seconds<1 or max_seconds>1800:
+    if not 1<=len(inputs)<=64 or timeout<1 or timeout>120 or max_seconds<1 or max_seconds>1800:
         raise ValueError('Bound evaluation size and request time')
+    request_body(inputs[0],model,request_profile)
     start=time.monotonic();results=[];error=None
     run={'created_utc':datetime.now(timezone.utc).isoformat(),'model':model,'bundle_seal':expected_seal,
-         'planned_cases':len(inputs),'source_heldout_seal':manifest['source_heldout_seal'],
+         'planned_cases':len(inputs),'request_profile':request_profile,'source_heldout_seal':manifest['source_heldout_seal'],
          'model_trained':False,'task_scope':manifest['scope'],'gpu_memory_bytes':None,'gameplay_performance':None}
     if resume_from is not None:
         prior=load_json(resume_from/'result.json');raw=(resume_from/'responses.jsonl').read_bytes()
-        if not expected_resume_sha256 or sha(raw)!=expected_resume_sha256 or prior['bundle_seal']!=expected_seal or prior['model']!=model:
+        if not expected_resume_sha256 or sha(raw)!=expected_resume_sha256 or prior['bundle_seal']!=expected_seal or prior['model']!=model or prior.get('request_profile','legacy')!=request_profile:
             raise ValueError('Prior responses or their model/bundle identity changed')
         results=[json.loads(line) for line in raw.splitlines() if line.strip()]
         if len({r['id'] for r in results})!=len(results) or len(results)!=prior['completed_cases']:
             raise ValueError('Prior completed responses are duplicated or incomplete')
         by_id={r['id']:r for r in inputs}
         for r in results:
-            if r['id'] not in gold or r['expected']!=gold[r['id']]['expected'] or r['family_id']!=gold[r['id']]['family_id'] or r['request_sha256']!=sha(encoded(request_body(by_id[r['id']],model))):
+            if r['id'] not in gold or r['expected']!=gold[r['id']]['expected'] or r['family_id']!=gold[r['id']]['family_id'] or r['request_sha256']!=sha(encoded(request_body(by_id[r['id']],model,request_profile))):
                 raise ValueError('Prior response does not match the sealed request and gold')
         run['resumed_from']={'responses_sha256':expected_resume_sha256,'completed_cases':len(results),
             'prior_status':prior['status'],'prior_error':prior.get('error'),'prior_wall_seconds':prior['wall_seconds']}
@@ -311,7 +316,7 @@ def evaluate(bundle: Path, output: Path, *, expected_seal, endpoint, model, time
             if row['id'] in completed: continue
             remaining=max_seconds-(time.monotonic()-start)
             if remaining<=0: raise TimeoutError('Overall baseline time budget exhausted')
-            body=request_body(row,model)
+            body=request_body(row,model,request_profile)
             request=Request(endpoint.rstrip('/')+'/chat/completions',data=encoded(body),headers={'Content-Type':'application/json'},method='POST')
             before=time.monotonic()
             with urlopen(request,timeout=min(timeout,remaining)) as response: reply=json.loads(response.read(2000000))
@@ -344,7 +349,7 @@ def main():
     parser=argparse.ArgumentParser();sub=parser.add_subparsers(dest='command',required=True)
     prep=sub.add_parser('prepare');prep.add_argument('--evidence',type=Path,required=True);prep.add_argument('--output',type=Path,required=True);prep.add_argument('--expected-seal',required=True)
     run=sub.add_parser('evaluate');run.add_argument('--bundle',type=Path,required=True);run.add_argument('--output',type=Path,required=True);run.add_argument('--expected-seal',required=True);run.add_argument('--endpoint',required=True);run.add_argument('--model',required=True);run.add_argument('--execute',action='store_true')
-    run.add_argument('--resume-from',type=Path);run.add_argument('--expected-resume-sha256');run.add_argument('--timeout',type=int,default=90);run.add_argument('--max-seconds',type=int,default=600)
+    run.add_argument('--request-profile',choices=['legacy','vllm_qwen_nonthinking_v1'],default='legacy');run.add_argument('--resume-from',type=Path);run.add_argument('--expected-resume-sha256');run.add_argument('--timeout',type=int,default=90);run.add_argument('--max-seconds',type=int,default=600)
     deterministic=sub.add_parser('deterministic');deterministic.add_argument('--bundle',type=Path,required=True);deterministic.add_argument('--expected-seal',required=True);deterministic.add_argument('--output',type=Path,required=True)
     args=parser.parse_args()
     if args.command=='prepare': result=prepare_bundle(args.evidence,args.output,args.expected_seal)
@@ -355,7 +360,7 @@ def main():
         if not args.execute: parser.error('Use --execute for the bounded inference run')
         if bool(args.resume_from)!=bool(args.expected_resume_sha256):parser.error('Resume requires both the prior run and its external responses checksum')
         result=evaluate(args.bundle,args.output,expected_seal=args.expected_seal,endpoint=args.endpoint,model=args.model,
-            timeout=args.timeout,max_seconds=args.max_seconds,resume_from=args.resume_from,expected_resume_sha256=args.expected_resume_sha256)
+            timeout=args.timeout,max_seconds=args.max_seconds,resume_from=args.resume_from,expected_resume_sha256=args.expected_resume_sha256,request_profile=args.request_profile)
     print(json.dumps(result,indent=2))
     if result.get('error'):raise SystemExit(2)
 

@@ -56,6 +56,19 @@ class NativeStateTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'changed'):
                 evaluate(root/'bundle',root/'bad',expected_seal=seal,endpoint='http://localhost:9000/v1',model='fixture-base',resume_from=root/'first',expected_resume_sha256=checksum)
 
+    def test_request_profile_is_recorded_and_cannot_change_during_resume(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);seal=bundle(root/'bundle')
+            with patch('gamelab.native_state.urlopen',side_effect=[Response({'data':[{'id':'fixture-base'}]}),completion(),TimeoutError('fixture')]) as calls:
+                result=evaluate(root/'bundle',root/'first',expected_seal=seal,endpoint='http://localhost:9000/v1',model='fixture-base',request_profile='vllm_qwen_nonthinking_v1')
+            body=json.loads(calls.call_args_list[1].args[0].data)
+            self.assertFalse(body['chat_template_kwargs']['enable_thinking']);self.assertNotIn('cache_prompt',body)
+            self.assertEqual(result['request_profile'],'vllm_qwen_nonthinking_v1')
+            checksum=sha((root/'first/responses.jsonl').read_bytes())
+            with self.assertRaisesRegex(ValueError,'changed'):
+                evaluate(root/'bundle',root/'wrong-profile',expected_seal=seal,endpoint='http://localhost:9000/v1',model='fixture-base',resume_from=root/'first',expected_resume_sha256=checksum)
+            self.assertFalse((root/'wrong-profile').exists())
+
     def test_model_input_allowlist_omits_gold_phase_and_native_verdict(self):
         row={'game':'Fixture','requirement':'speed > 4','scope':'test','observations':[{'speed':5}],
              'id':'before-defect','phase':'before','expected':'defect','passed':False,'family_id':'hidden'}

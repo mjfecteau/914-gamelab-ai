@@ -89,9 +89,18 @@ def docker_command(weights:Path,image=IMAGE,*,use_sudo=False):
     validate_image_reference(image);path=weights.resolve(strict=True)
     if not path.is_dir() or any(c in str(path) for c in [':',',','\n','\r']):raise ValueError('Invalid read-only weights mount')
     prefix=['sudo','-n','docker'] if use_sudo else ['docker']
+    # Mount the public assets individually: Docker creates a traversable
+    # container directory without changing the private host parent directory.
+    # Keep NVIDIA's root-home prebuilt kernel caches in the pinned image.
+    mounts=[]
+    for name in EXPECTED_FILES:
+        member=path/name
+        if member.exists() and (member.is_symlink() or not member.stat().st_mode & 0o004):
+            raise ValueError('Pinned public asset is not readable inside the restricted container: '+name)
+        mounts.extend(['--mount','type=bind,src='+str(member)+',dst=/models/qwen/'+name+',readonly'])
     return prefix+['run','--rm','--init','--pull','never','--name','gamelab-qwen-vllm','--gpus','all',
         '--shm-size','16g','--memory','88g','--cpus','8','--cap-drop','ALL','--security-opt','no-new-privileges',
-        '-p','127.0.0.1:8000:8000','--mount','type=bind,src='+str(path)+',dst=/models/qwen,readonly',
+        '-p','127.0.0.1:8000:8000',*mounts,
         '--entrypoint','vllm',image]+serve_arguments()
 
 def qualify(weights:Path,revision=REVISION,image=IMAGE,*,use_sudo=False):

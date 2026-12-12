@@ -64,4 +64,6 @@ The [11 December evidence review and baseline](docs/NATIVE_STATE_BASELINE_2026-1
 
 The [primary Qwen readiness and offline owner review report](docs/QWEN_READINESS_2026-12-11.md) records pinned model/image metadata, interrupted weight staging, current launch blockers and the tested private review worksheet. It includes no primary-model inference or training result.
 
+The [12 December owner-operated window](docs/MSI_QWEN_WINDOW_2026-12-12.md) adds journalled service restoration, detached launch, modality smoke checks and profile-bound telemetry evaluation. Installation and model qualification are reported separately.
+
 Do not infer 914 game accuracy from the synthetic detector benchmark. See [actual results](docs/RESULTS.md), [architecture](docs/ARCHITECTURE.md), [operations](docs/OPERATIONS.md), [security](docs/SECURITY.md), [model/training plan](docs/GAMELAB-1.md), [historical lessons](knowledge/LESSONS.md), and [remaining work](docs/ROADMAP.md).
