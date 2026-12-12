@@ -28,7 +28,9 @@ class QwenReadinessTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             command=docker_command(Path(d))
         self.assertIn('127.0.0.1:8000:8000',command);self.assertIn('--pull',command);self.assertIn('never',command)
-        self.assertTrue(any('dst=/models/qwen,readonly' in s for s in command))
+        mounts=[s for s in command if 'dst=/models/qwen/' in s]
+        self.assertEqual(len(mounts),len(EXPECTED_FILES));self.assertTrue(all(s.endswith(',readonly') for s in mounts))
+        self.assertFalse(any('src='+d+',dst=' in s for s in mounts));self.assertNotIn('HOME=/tmp',command)
         for unsafe in ['--privileged','--network','--language-model-only','--trust-remote-code']:
             self.assertNotIn(unsafe,command)
         self.assertEqual(serve_arguments()[serve_arguments().index('--gpu-memory-utilization')+1],'0.60')

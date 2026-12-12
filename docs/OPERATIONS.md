@@ -34,3 +34,8 @@ does not update a sealed pack, authenticate an owner, or approve training.
 The pinned [Qwen readiness report](QWEN_READINESS_2026-12-11.md) documents the
 operator gate. After any disconnect, reconcile the process, boot state, partial
 bytes and receipts before resuming a download. A partial file is not a model.
+
+The [owner-operated MSI window](MSI_QWEN_WINDOW_2026-12-12.md) provides a detached
+launcher and preparation guard. Record active user-service states before any
+approved pause; restore them only after the owned model container is stopped.
+Do not use a foreground SSH connection as the lifetime of a long installation.

@@ -15,22 +15,26 @@
       "license": "Apache-2.0",
       "commercial_allowed": true,
       "license_source": "https://huggingface.co/nvidia/Qwen3.8-27B-NVFP4",
-      "status": "blocked_capacity_container_access_and_host_stability",
+      "status": "installation_incomplete_no_primary_inference",
       "architecture": "aarch64 / GB10; exact runtime still requires preflight",
       "metrics": null,
       "latest_preflight": {
-        "date": "2026-12-11",
+        "date": "2026-12-12",
         "configured_endpoint_available": false,
         "cases_evaluated": 0,
-        "unrelated_workloads_preserved": true,
         "checkpoint_download_completion_verified": false,
         "image_manifest_linux_arm64_verified": true,
-        "image_installed": false,
-        "runtime_qualified": false
+        "runtime_qualified": false,
+        "image_installation_verified": false,
+        "approved_temporary_window_tested": true,
+        "other_workloads_temporarily_paused_with_approval": true,
+        "original_running_states_restored_after_first_attempt": true,
+        "unit_configuration_changed": false
       },
       "revision": "482ca0f3832238542f8f5295dde86b5f22711d80",
       "image": "sha256:d661e4dc3972b9a3529f195fc404831e9e140863875b57a4e9013fac575f2ec9",
-      "qualification_receipt": "docs/receipts/qwen-readiness-20261211.json"
+      "qualification_receipt": "docs/receipts/qwen-readiness-20261211.json",
+      "operator_receipt": "docs/receipts/msi-qwen-window-20261212.json"
     },
     {
       "id": "YOLOX",
