@@ -79,6 +79,9 @@ try:
      if attempt==2:raise
    assert verify(part,entry),'Incomplete or mismatched file; no ready claim'
    os.replace(part,target)
+  # Only verified public assets are mounted individually into the restricted
+  # container. Keep the parent private and leave unverified partials untouched.
+  target.chmod(0o644)
   rows.append({'path':name,'bytes':target.stat().st_size,'sha256':digest(target),'hub_lfs_sha256':(entry.get('lfs') or {}).get('sha256'),'git_blob_sha1':entry.get('blobId')})
   progress(name,target.stat().st_size)
   print(json.dumps({'verified':name,'bytes':target.stat().st_size,'files_complete':len(rows)}),flush=True)

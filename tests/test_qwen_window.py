@@ -1,5 +1,5 @@
 """Operator failure-injection tests; every model/container interaction is mocked."""
-import hashlib,json,subprocess,tempfile,unittest
+import hashlib,json,os,subprocess,tempfile,unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -38,6 +38,38 @@ class QwenWindowTests(unittest.TestCase):
             with patch('gamelab.qwen_window.os.geteuid',return_value=1000):
                 with self.assertRaises(PermissionError):run_window(Path('.'),Path('.'),Path('.'),Path('.'),Path('unused'),approved=True,owner=SimpleNamespace(pw_uid=1000))
             manager.assert_not_called()
+
+    def test_incomplete_checkpoint_finishes_before_image_or_service_actions(self):
+        incomplete={'repo':q.MODEL,'revision':q.REVISION,'status':'checkpoint_bytes_verified_not_loaded','files':[],'total_bytes':0}
+        for receipt in [None,incomplete]:
+            with self.subTest(receipt=receipt),tempfile.TemporaryDirectory() as d,ExitStack() as stack:
+                p=Path(d);weights=p/'weights';weights.mkdir()
+                if receipt is not None:(weights/'914-gamelab-checkpoint-receipt.json').write_text(json.dumps(receipt))
+                for name,value in [('os.geteuid',0),('os.chown',None),('verify_bundle',None),('data_url','synthetic')]:
+                    stack.enter_context(patch('gamelab.qwen_window.'+name,return_value=value))
+                actions={name:stack.enter_context(patch('gamelab.qwen_window.'+name)) for name in ['docker','q.snapshot','capacity_window','time.sleep']}
+                owner=SimpleNamespace(pw_uid=1000,pw_gid=1000,pw_name='synthetic-owner')
+                result=run_window(weights,p/'bundle',p/'image',p/'video',p/'out',approved=True,owner=owner,services=['fixture.service'])
+                self.assertEqual(result['phase'],'finished');self.assertEqual(result['status'],'incomplete')
+                self.assertFalse(result['inference_started']);self.assertIsNotNone(result['error'])
+                for action in actions.values():action.assert_not_called()
+                self.assertFalse((p/'out/service-window.json').exists())
+
+    def test_launcher_rejects_missing_or_incomplete_weights_before_sudo(self):
+        incomplete={'repo':q.MODEL,'revision':q.REVISION,'status':'checkpoint_bytes_verified_not_loaded','files':[],'total_bytes':0}
+        launcher=Path(__file__).resolve().parents[1]/'scripts/start_qwen_background.sh'
+        for receipt in [None,incomplete]:
+            with self.subTest(receipt=receipt),tempfile.TemporaryDirectory() as d:
+                p=Path(d);weights=p/'weights';weights.mkdir();bin_dir=p/'bin';bin_dir.mkdir()
+                if receipt is not None:(weights/'914-gamelab-checkpoint-receipt.json').write_text(json.dumps(receipt))
+                # Platform/user probes are fixtures; sudo is a sentinel and never authenticates.
+                for name,body in {'id':'printf "1000\\n"','uname':'printf "Linux\\n"','sudo':'touch "$GAMELAB_TEST_SUDO_MARKER"; exit 97'}.items():
+                    executable=bin_dir/name;executable.write_text('#!/bin/sh\n'+body+'\n');executable.chmod(0o700)
+                marker=p/'sudo-called';out=p/'out';env=dict(os.environ,PATH=str(bin_dir)+os.pathsep+os.environ.get('PATH',os.defpath),GAMELAB_TEST_SUDO_MARKER=str(marker))
+                result=subprocess.run(['/bin/bash',str(launcher),'--output-root',str(out),'--','--weights='+str(weights)],capture_output=True,text=True,env=env,timeout=20)
+                self.assertEqual(result.returncode,2,result.stderr)
+                self.assertIn('Checkpoint is not ready',result.stderr)
+                self.assertFalse(marker.exists());self.assertFalse(out.exists())
 
     def test_failed_preflight_after_pause_restores_the_original_running_states(self):
         with tempfile.TemporaryDirectory() as d,ExitStack() as stack:

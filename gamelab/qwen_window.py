@@ -109,10 +109,14 @@ def _run_window(weights:Path,bundle:Path,image:Path,video:Path,output:Path,*,app
     if output.exists():raise FileExistsError('Preserve previous attempts')
     output.mkdir(parents=True,mode=0o700);os.chown(output,owner.pw_uid,owner.pw_gid)
     result={'created_utc':datetime.now(timezone.utc).isoformat(),'model':q.MODEL,'revision':q.REVISION,'image':q.IMAGE,
-            'phase':'preparing_image','inference_started':False,'training_performed':False,'gpu_memory_bytes':None,
+            'phase':'verifying_weights','inference_started':False,'training_performed':False,'gpu_memory_bytes':None,
             'service_pause_approved':True,'status':'incomplete','error':None}
     record=output/'window-result.json';journal(record,result);container=None;window_id=uuid.uuid4().hex;name='gamelab-qwen-'+window_id
     try:
+        # Staging is a separate, unprivileged step. Never hold an authenticated
+        # operator open waiting for a receipt that may belong to a dead stager.
+        result['checkpoint_verified']=q.verify_checkpoint(weights,q.REVISION)
+        result['phase']='preparing_image';journal(record,result)
         result['host_before_prepare']=q.snapshot()
         admission=[b for b in q.blockers(result['host_before_prepare']) if b!='insufficient_available_unified_memory']
         if admission:raise RuntimeError('Preparation admission blocked: '+', '.join(admission))
@@ -121,12 +125,6 @@ def _run_window(weights:Path,bundle:Path,image:Path,video:Path,output:Path,*,app
         metadata=json.loads(docker(['image','inspect',q.IMAGE],timeout=15))[0]
         if metadata.get('Os')!='linux' or metadata.get('Architecture')!='arm64':raise ValueError('Installed image is not Linux ARM64')
         result['image_inspected']={k:metadata.get(k) for k in ['Id','Os','Architecture','RepoDigests']}
-        result['phase']='waiting_for_verified_weights';journal(record,result)
-        deadline=time.monotonic()+3600
-        while not (weights/'914-gamelab-checkpoint-receipt.json').is_file():
-            if time.monotonic()>=deadline:raise TimeoutError('No complete checkpoint receipt after one hour; no services paused')
-            time.sleep(5)
-        q.verify_checkpoint(weights,q.REVISION)
         with socket.socket() as probe:
             probe.bind(('127.0.0.1',8000))
         # Verify the hard runtime wrapper before pausing any application.
