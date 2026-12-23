@@ -1,5 +1,9 @@
 # Owner-operated primary Qwen window — 12 December 2026
 
+Historical installation notes follow. The [23 December recovery](QWEN_RECOVERY_2026-12-23.md)
+supersedes the preparation-watcher launch path: finish staging first, verify the
+checkpoint, then start a fresh owner-operated window without that coordinator.
+
 The exact NVIDIA model is still undergoing installation and qualification.
 Prepared operator code and a staged checkpoint are distinct from a running,
 validated model. No adapter or trained GameLab-1 checkpoint is claimed.
@@ -33,8 +37,9 @@ SHA-256 binding a private list of explicitly approved user services. It uses
 only the approved account's user service manager; no persistent Docker group or
 sudoers grant is installed. Root container control is confined to this run.
 
-The operator checks ARM64/GB10 and Docker admission, installs the pinned NVIDIA
-ARM64 image, waits for a complete checkpoint receipt, verifies every asset
+The current operator first requires a complete checkpoint receipt and verifies
+every asset, then checks ARM64/GB10 and Docker admission and installs the pinned NVIDIA
+ARM64 image. It verifies assets
 against upstream content fingerprints, validates the externally sealed baseline
 and checks the chosen loopback port. It records service states before pausing,
 rechecks memory after allocations are released and retains NVIDIA's 0.60 GPU

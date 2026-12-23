@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-23",
+  "model": "nvidia/Qwen3.8-27B-NVFP4",
+  "revision": "482ca0f3832238542f8f5295dde86b5f22711d80",
+  "image": "sha256:d661e4dc3972b9a3529f195fc404831e9e140863875b57a4e9013fac575f2ec9",
+  "checkpoint": {
+    "verified_files": 16,
+    "verified_bytes": 21944962547,
+    "independent_readback_passed": true,
+    "public_asset_mode": "0644",
+    "private_parent_mode": "0700"
+  },
+  "image_linux_arm64_inspection_passed": true,
+  "operator": {
+    "started_with_owner_authentication": true,
+    "status": "incomplete",
+    "error": "Capacity changed before container launch",
+    "inference_started": false,
+    "model_container_launched": false,
+    "prior_preflight_available_bytes": 106271412224,
+    "prior_preflight_blockers": [],
+    "final_admission_snapshot_retained": false,
+    "exact_final_admission_blocker": "unrecorded_by_executed_version",
+    "minimum_available_bytes_policy": 91268055040,
+    "policy_is_not_measured_minimum": true
+  },
+  "restoration": {
+    "services_paused_count": 1,
+    "current_states_restored": true,
+    "restore_errors": [],
+    "unit_configuration_changed": false
+  },
+  "primary_qwen_cases_evaluated": 0,
+  "modality_checks_executed": 0,
+  "training_performed": false,
+  "metrics": null,
+  "privacy": "Aggregate receipt only; private service names, host paths, raw case evidence and media excluded."
+}
