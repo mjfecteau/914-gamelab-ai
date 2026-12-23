@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse,base64,csv,fcntl,hashlib,json,os,pwd,re,signal,socket,subprocess,time,uuid
 from datetime import datetime,timezone
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.request import Request,urlopen
 from . import qwen_readiness as q
 from .capacity_window import SystemdUser,capacity_window,journal,service_names
@@ -10,6 +11,34 @@ from .native_state import verify_bundle,evaluate,deterministic_baseline
 
 SEAL='3c6da8dd9bc090879f0785544b8c263657717ab31dec59ffc168b36927ca21bb'
 ENDPOINT='http://127.0.0.1:8000/v1'
+ERROR_BODY_BYTES=2048
+
+class ChatResponseError(RuntimeError):
+    def __init__(self,status,detail,*,body_truncated=False):
+        self.http_status=status;self.detail=detail;self.body_truncated=body_truncated
+        super().__init__('Chat completion HTTP '+str(status)+': '+detail)
+
+def http_error_detail(error,content):
+    """Keep a bounded server explanation without echoing request text/media."""
+    try:raw=error.read(ERROR_BODY_BYTES+1)
+    finally:error.close()
+    truncated=len(raw)>ERROR_BODY_BYTES;detail=raw[:ERROR_BODY_BYTES].decode('utf-8',errors='replace')
+    try:
+        parsed=json.loads(detail)
+        value=parsed.get('error',parsed.get('detail',parsed)) if isinstance(parsed,dict) else parsed
+        if isinstance(value,dict):value=value.get('message',value.get('detail'))
+        if isinstance(value,list):value='; '.join(row['msg'] for row in value if isinstance(row,dict) and isinstance(row.get('msg'),str))
+        detail=value if isinstance(value,str) and value else 'Server returned JSON without a readable error message'
+    except ValueError:pass
+    texts=[content] if isinstance(content,str) else [row.get('text') for row in content if isinstance(row,dict) and isinstance(row.get('text'),str)]
+    for text in sorted(texts,key=len,reverse=True):
+        if text:
+            detail=detail.replace(text,'[request text omitted]').replace(json.dumps(text)[1:-1],'[request text omitted]')
+    detail=re.sub(r'data:[^\s\"\'<>]+','[media omitted]',detail,flags=re.I)
+    detail=' '.join(detail.split()) or 'Empty error response'
+    truncated=truncated or len(detail)>ERROR_BODY_BYTES
+    if truncated:detail=detail[:ERROR_BODY_BYTES-len(' [truncated]')]+' [truncated]'
+    return detail,truncated
 
 def load_plan(path,expected_sha):
     raw=path.read_bytes()
@@ -30,7 +59,11 @@ def chat(content,*,timeout=120):
           'chat_template_kwargs':{'enable_thinking':False},'stream':False}
     request=Request(ENDPOINT+'/chat/completions',data=json.dumps(body).encode(),headers={'Content-Type':'application/json'},method='POST')
     start=time.monotonic()
-    with urlopen(request,timeout=timeout) as response:reply=json.loads(response.read(2000000))
+    try:
+        with urlopen(request,timeout=timeout) as response:reply=json.loads(response.read(2000000))
+    except HTTPError as exc:
+        detail,truncated=http_error_detail(exc,content)
+        raise ChatResponseError(exc.code,detail,body_truncated=truncated) from exc
     if reply.get('model')!=q.MODEL:raise ValueError('Response came from another model')
     choice=reply['choices'][0]
     return {'latency_seconds':time.monotonic()-start,'finish_reason':choice.get('finish_reason'),
@@ -40,19 +73,37 @@ def data_url(path:Path,mime):
     if path.is_symlink() or path.stat().st_size>10_000_000:raise ValueError('Oversized or symlink smoke-test input')
     return 'data:'+mime+';base64,'+base64.b64encode(path.read_bytes()).decode()
 
-def smoke_tests(image:Path,video:Path):
+def smoke_tests(image:Path,video:Path,*,progress=None,continue_on_error=False):
     """Synthetic opposite-color controls; native video decoding is exercised."""
     checks=[]
-    text=chat('Return only the number 914.');text['pass']=text['finish_reason']=='stop' and text['text'].strip()=='914';text['kind']='text';checks.append(text)
+    report={'scope':'Five synthetic transport/content smoke tests with opposite-color controls; not game QA or full video accuracy','checks':checks,'passed':False,'completed':False,'failure':None,'failures':[],'audio_tested':False}
+    def emit():
+        if progress is not None:progress({**report,'checks':[dict(row) for row in checks],'failures':[dict(row) for row in report['failures']]})
+    def control(kind,fixture,request,expected,*,uppercase=False):
+        try:
+            reply=chat(request())
+            reply['pass']=reply['finish_reason']=='stop' and (reply['text'].strip().upper() if uppercase else reply['text'].strip())==expected
+            reply['kind']=kind
+            if fixture is not None:reply['fixture']=fixture
+            checks.append(reply);emit()
+        except Exception as exc:
+            failure={'kind':kind,'error_type':type(exc).__name__,'message':str(exc)[:ERROR_BODY_BYTES+100]}
+            if fixture is not None:failure['fixture']=fixture
+            if isinstance(exc,ChatResponseError):failure.update(http_status=exc.http_status,body_truncated=exc.body_truncated)
+            if report['failure'] is None:report['failure']=failure
+            report['failures'].append(failure)
+            if continue_on_error:checks.append({'kind':kind,**({'fixture':fixture} if fixture is not None else {}),'pass':False,'error':failure})
+            emit()
+            if not continue_on_error:raise
+    emit()
+    control('text',None,lambda:'Return only the number 914.','914')
     for path,expected in [(image,'RED'),(image.with_name('blue.png'),'BLUE')]:
-        reply=chat([{'type':'text','text':'Name the dominant background color. Answer only RED or BLUE.'},
-                    {'type':'image_url','image_url':{'url':data_url(path,'image/png')}}])
-        reply['pass']=reply['finish_reason']=='stop' and reply['text'].strip().upper()==expected;reply['kind']='image';reply['fixture']=path.name;checks.append(reply)
+        control('image',path.name,lambda:[{'type':'text','text':'Name the dominant background color. Answer only RED or BLUE.'},
+                    {'type':'image_url','image_url':{'url':data_url(path,'image/png')}}],expected,uppercase=True)
     for path,expected in [(video,'RED THEN BLUE'),(video.with_name('blue-red.mp4'),'BLUE THEN RED')]:
-        reply=chat([{'type':'text','text':'Name the background colors in chronological order. Answer only RED THEN BLUE or BLUE THEN RED.'},
-                    {'type':'video_url','video_url':{'url':data_url(path,'video/mp4')}}])
-        reply['pass']=reply['finish_reason']=='stop' and reply['text'].strip().upper()==expected;reply['kind']='video';reply['fixture']=path.name;checks.append(reply)
-    return {'scope':'Five synthetic transport/content smoke tests with opposite-color controls; not game QA or full video accuracy','checks':checks,'passed':all(c['pass'] for c in checks),'audio_tested':False}
+        control('video',path.name,lambda:[{'type':'text','text':'Name the background colors in chronological order. Answer only RED THEN BLUE or BLUE THEN RED.'},
+                    {'type':'video_url','video_url':{'url':data_url(path,'video/mp4')}}],expected,uppercase=True)
+    report.update(passed=all(c['pass'] for c in checks),completed=True);emit();return report
 
 def stop_owned_container(name,window_id):
     try:
@@ -98,7 +149,7 @@ def wait_for_model(container,*,seconds=1200):
         time.sleep(2)
     raise TimeoutError('Qwen startup did not finish within the bounded window')
 
-def _run_window(weights:Path,bundle:Path,image:Path,video:Path,output:Path,*,approved=False,owner=None,services=()):
+def _run_window(weights:Path,bundle:Path,image:Path,video:Path,output:Path,*,approved=False,owner=None,services=(),benchmark_text_with_partial_modalities=False,post_baseline_hold_seconds=0):
     if not approved:raise PermissionError('Owner approval is required before pausing the named services')
     if os.geteuid()!=0 or not owner or owner.pw_uid==0:raise PermissionError('Run the reviewed operator in your own terminal with sudo; a non-root SUDO_USER is required')
     services=service_names(services)
@@ -110,7 +161,8 @@ def _run_window(weights:Path,bundle:Path,image:Path,video:Path,output:Path,*,app
     output.mkdir(parents=True,mode=0o700);os.chown(output,owner.pw_uid,owner.pw_gid)
     result={'created_utc':datetime.now(timezone.utc).isoformat(),'model':q.MODEL,'revision':q.REVISION,'image':q.IMAGE,
             'phase':'verifying_weights','inference_started':False,'training_performed':False,'gpu_memory_bytes':None,
-            'service_pause_approved':True,'status':'incomplete','error':None}
+            'service_pause_approved':True,'status':'incomplete','error':None,
+            'benchmark_text_with_partial_modalities':benchmark_text_with_partial_modalities,'post_baseline_hold_seconds':post_baseline_hold_seconds}
     record=output/'window-result.json';journal(record,result);container=None;window_id=uuid.uuid4().hex;name='gamelab-qwen-'+window_id
     try:
         # Staging is a separate, unprivileged step. Never hold an authenticated
@@ -158,9 +210,22 @@ def _run_window(weights:Path,bundle:Path,image:Path,video:Path,output:Path,*,app
                 wait_for_model(container)
                 result['resource_samples']=[resource_sample(launched,name,'ready')]
                 result['phase']='smoke_tests';journal(record,result)
-                smoke=smoke_tests(image,video);(output/'smoke-tests.json').write_text(json.dumps(smoke,indent=2)+'\n')
+                def smoke_progress(report):
+                    journal(output/'smoke-tests.json',report)
+                    result['smoke_checks_completed']=len(report['checks'])
+                    if report.get('failure'):result['smoke_failure']=report['failure']
+                    journal(record,result)
+                smoke=smoke_tests(image,video,progress=smoke_progress,continue_on_error=benchmark_text_with_partial_modalities);journal(output/'smoke-tests.json',smoke)
                 result['resource_samples'].append(resource_sample(launched,name,'after_smoke'))
-                if not smoke['passed']:raise RuntimeError('A synthetic modality smoke test failed; no QA baseline ran')
+                result['modality_smoke_passed']=smoke['passed']
+                result['text_control_passed']=any(row.get('kind')=='text' and row.get('pass') is True for row in smoke.get('checks',[]))
+                if benchmark_text_with_partial_modalities and not result['text_control_passed']:
+                    result['multimodal_qualified']=False
+                    raise RuntimeError('Text control failed; partial-modality mode cannot run the QA baseline')
+                if not smoke['passed']:
+                    result['multimodal_qualified']=False
+                    if not benchmark_text_with_partial_modalities:raise RuntimeError('A synthetic modality smoke test failed; no QA baseline ran')
+                    result['baseline_scope']='Text telemetry only; modality smoke suite contains failures.'
                 result['phase']='baseline';journal(record,result)
                 baseline=evaluate(bundle,output/'native-state-run',expected_seal=SEAL,endpoint=ENDPOINT,model=q.MODEL,timeout=120,max_seconds=900,request_profile='vllm_qwen_nonthinking_v1')
                 (output/'deterministic.json').write_text(json.dumps(deterministic_baseline(bundle,SEAL),indent=2)+'\n')
@@ -168,7 +233,14 @@ def _run_window(weights:Path,bundle:Path,image:Path,video:Path,output:Path,*,app
                 known=[r['gpu_memory_bytes'] for r in result['resource_samples'] if r['gpu_memory_bytes'] is not None]
                 result['gpu_memory_bytes']=max(known) if known else None
                 result['gpu_memory_scope']='Maximum of recorded NVIDIA per-process samples; not a lifetime allocation peak.'
-                result['baseline_status']=baseline['status'];result['metrics']=baseline['metrics'];result['status']='completed' if baseline['error'] is None else 'incomplete'
+                result['baseline_status']=baseline['status'];result['metrics']=baseline['metrics']
+                complete=baseline['error'] is None and (baseline.get('metrics') or {}).get('cases')==18
+                result['status']=('completed' if smoke['passed'] else 'completed_with_modality_failures') if complete else 'incomplete'
+                if post_baseline_hold_seconds:
+                    result['phase']='post_baseline_diagnostics';result['post_baseline_hold_completed']=False
+                    result['post_baseline_diagnostics_excluded_from_benchmark_metrics']=True;journal(record,result)
+                    time.sleep(post_baseline_hold_seconds)
+                    result['post_baseline_hold_completed']=True;journal(record,result)
             finally:
                 if container:
                     try:(output/'container-logs.txt').write_text(docker(['logs','--tail','500',container],timeout=20))
@@ -176,33 +248,40 @@ def _run_window(weights:Path,bundle:Path,image:Path,video:Path,output:Path,*,app
                     stop_owned_container(container,window_id)
                     result['container_stopped']=True
     except Exception as exc:
-        result['error']={'type':type(exc).__name__,'message':str(exc)[:400]};result['status']='incomplete'
+        result['failure_phase']=result['phase'];result['error']={'type':type(exc).__name__,'message':str(exc)[:400],'phase':result['phase']};result['status']='incomplete'
     finally:
+        known=[r['gpu_memory_bytes'] for r in result.get('resource_samples',[]) if r.get('gpu_memory_bytes') is not None]
+        if known:
+            result['gpu_memory_bytes']=max(known)
+            result['gpu_memory_scope']='Maximum of recorded NVIDIA per-process samples; not a lifetime allocation peak.'
         result['phase']='finished';journal(record,result)
         for p in [output,*output.rglob('*')]:
             if not p.is_symlink():os.chown(p,owner.pw_uid,owner.pw_gid)
     return result
 
-def run_window(weights:Path,bundle:Path,image:Path,video:Path,output:Path,*,approved=False,owner=None,services=()):
+def run_window(weights:Path,bundle:Path,image:Path,video:Path,output:Path,*,approved=False,owner=None,services=(),benchmark_text_with_partial_modalities=False,post_baseline_hold_seconds=0):
+    if not isinstance(post_baseline_hold_seconds,int) or not 0<=post_baseline_hold_seconds<=300:raise ValueError('Post-baseline diagnostic hold must be between zero and 300 seconds')
     if not approved or os.geteuid()!=0 or owner is None or owner.pw_uid==0:
         raise PermissionError('Approved owner terminal administrator authentication is required')
     with (weights/'.gamelab-window.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        return _run_window(weights,bundle,image,video,output,approved=approved,owner=owner,services=services)
+        return _run_window(weights,bundle,image,video,output,approved=approved,owner=owner,services=services,benchmark_text_with_partial_modalities=benchmark_text_with_partial_modalities,post_baseline_hold_seconds=post_baseline_hold_seconds)
 
 def main():
     os.umask(0o077)
     parser=argparse.ArgumentParser();parser.add_argument('--weights',type=Path,required=True);parser.add_argument('--bundle',type=Path,required=True)
     parser.add_argument('--image-fixture',type=Path,required=True);parser.add_argument('--video-fixture',type=Path,required=True);parser.add_argument('--output',type=Path,required=True)
-    parser.add_argument('--execute',action='store_true');parser.add_argument('--confirm-service-pause',action='store_true');parser.add_argument('--service-plan',type=Path,required=True);parser.add_argument('--expected-plan-sha256',required=True);args=parser.parse_args()
+    parser.add_argument('--execute',action='store_true');parser.add_argument('--confirm-service-pause',action='store_true');parser.add_argument('--service-plan',type=Path,required=True);parser.add_argument('--expected-plan-sha256',required=True)
+    parser.add_argument('--benchmark-text-with-partial-modalities',action='store_true');parser.add_argument('--post-baseline-hold-seconds',type=int,default=0);args=parser.parse_args()
+    if not 0<=args.post_baseline_hold_seconds<=300:parser.error('Post-baseline diagnostic hold must be between zero and 300 seconds')
     plan=load_plan(args.service_plan,args.expected_plan_sha256)
     if not args.execute:
-        print(json.dumps({'mode':'plan_only','services':plan['services'],'model':q.MODEL,'image':q.IMAGE,'service_changes':False,'requires_complete_weights':True,'requires_owner_terminal_admin_authentication':True,'persistent_privilege_changes':False},indent=2));return
+        print(json.dumps({'mode':'plan_only','services':plan['services'],'model':q.MODEL,'image':q.IMAGE,'service_changes':False,'requires_complete_weights':True,'requires_owner_terminal_admin_authentication':True,'persistent_privilege_changes':False,'benchmark_text_with_partial_modalities':args.benchmark_text_with_partial_modalities,'post_baseline_hold_seconds':args.post_baseline_hold_seconds},indent=2));return
     def interrupted(signum,frame):raise InterruptedError('Window interrupted; restoring the recorded services')
     for sig in [signal.SIGTERM,signal.SIGHUP,signal.SIGINT]:signal.signal(sig,interrupted)
     owner_name=os.environ.get('SUDO_USER');owner=pwd.getpwnam(owner_name) if owner_name and owner_name!='root' else None
     if owner is not None and owner.pw_uid!=plan.get('owner_uid'):raise PermissionError('The service plan belongs to another owner')
-    value=run_window(args.weights,args.bundle,args.image_fixture,args.video_fixture,args.output,approved=args.confirm_service_pause,owner=owner,services=plan['services'])
+    value=run_window(args.weights,args.bundle,args.image_fixture,args.video_fixture,args.output,approved=args.confirm_service_pause,owner=owner,services=plan['services'],benchmark_text_with_partial_modalities=args.benchmark_text_with_partial_modalities,post_baseline_hold_seconds=args.post_baseline_hold_seconds)
     print(json.dumps(value,indent=2))
     if value.get('error') or value['status']!='completed':raise SystemExit(2)
 
