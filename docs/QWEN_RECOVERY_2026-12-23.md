@@ -42,3 +42,21 @@ Five synthetic text/image/native-video checks precede the sealed telemetry
 benchmark. Record actual failures and resource samples. Staging, mocked tests
 and an ARM64 image inspection do not establish inference, multimodal quality or
 a trained GameLab-1 adapter. No new training result is claimed by this recovery.
+
+## Actual recovery result
+
+All sixteen checkpoint assets, totaling 21,944,962,547 bytes, completed staging
+and independent readback. The owner-authenticated operator inspected the exact
+Linux ARM64 image and passed an initial resource preflight with 106,271,412,224
+available bytes. Its final volatile-admission check then aborted before model
+launch. The executed version did not retain that final snapshot, so the exact
+failing condition is unrecorded; a later low-memory observation cannot prove
+which condition failed at that earlier instant. The updated operator records
+both the final state and precise blockers before that gate.
+
+The run paused one previously approved active service and restored its saved
+running state. The three currently disabled/inactive services stayed that way;
+there were no restoration errors or unit-configuration changes. No model
+container, modality smoke test, primary Qwen QA answer or training run occurred.
+See the [aggregate receipt](receipts/qwen-recovery-20261223.json). A dedicated
+resource window and a fresh authenticated run remain necessary.

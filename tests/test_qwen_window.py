@@ -87,6 +87,29 @@ class QwenWindowTests(unittest.TestCase):
             self.assertEqual(manager.rows['fixture-active.service']['ActiveState'],'active')
             self.assertEqual(json.loads((p/'out/service-window.json').read_text())['phase'],'restored')
 
+    def test_final_admission_failure_records_actual_blocker_and_restores_services(self):
+        ready={'os':'Linux','architecture':'aarch64','memory_bytes':{'MemAvailable':106*1024**3},'gpu':{'exit_code':0,'stdout':'NVIDIA GB10, 580.178.04, 12.1'},'docker':{'exit_code':0,'stdout':'linux/aarch64'}}
+        for field,value,expected in [('memory_bytes',{'MemAvailable':q.MINIMUM_AVAILABLE_BYTES-1},'insufficient_available_unified_memory'),('gpu',{'error':'TimeoutExpired'},'GB10_SM121_not_verified')]:
+            with self.subTest(blocker=expected),tempfile.TemporaryDirectory() as d,ExitStack() as stack:
+                p=Path(d);weights=p/'weights';weights.mkdir();manager=FakeServices();before={name:dict(row) for name,row in manager.rows.items()}
+                changed={**ready,field:value}
+                for name,result in [('os.geteuid',0),('os.chown',None),('q.verify_checkpoint',{}),('verify_bundle',None),('data_url','synthetic'),('SystemdUser',manager),('q.qualify',{'blockers':[]})]:
+                    stack.enter_context(patch('gamelab.qwen_window.'+name,return_value=result))
+                stack.enter_context(patch('gamelab.qwen_window.q.snapshot',side_effect=[ready,changed]))
+                stack.enter_context(patch('gamelab.qwen_window.socket.socket'))
+                stack.enter_context(patch('gamelab.qwen_window.docker',return_value=json.dumps([{'Os':'linux','Architecture':'arm64'}])))
+                command=stack.enter_context(patch('gamelab.qwen_window.q.docker_command'))
+                launch=stack.enter_context(patch('gamelab.qwen_window.subprocess.run'))
+                owner=SimpleNamespace(pw_uid=1000,pw_gid=1000,pw_name='synthetic-owner')
+                result=run_window(weights,p/'bundle',p/'image',p/'video',p/'out',approved=True,owner=owner,services=list(manager.rows))
+                saved=json.loads((p/'out/window-result.json').read_text())
+                self.assertEqual(saved['launch_admission_state'],changed)
+                self.assertEqual(saved['launch_admission_blockers'],[expected])
+                self.assertIn(expected,result['error']['message']);self.assertFalse(result['inference_started'])
+                self.assertEqual(result['status'],'incomplete');self.assertEqual(manager.rows,before)
+                self.assertEqual(json.loads((p/'out/service-window.json').read_text())['phase'],'restored')
+                command.assert_not_called();launch.assert_not_called()
+
 class QwenWindowFailureInjectionTests(unittest.TestCase):
     def exercise(self,launch_error=None,cleanup_error=None):
         from unittest.mock import MagicMock

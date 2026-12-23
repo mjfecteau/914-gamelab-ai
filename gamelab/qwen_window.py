@@ -142,7 +142,10 @@ def _run_window(weights:Path,bundle:Path,image:Path,video:Path,output:Path,*,app
                 (output/'preflight.json').write_text(json.dumps(preflight,indent=2)+'\n')
                 if preflight['blockers']:raise RuntimeError('Preflight blocked: '+', '.join(preflight['blockers']))
                 # qualify verified the exact weights. Recheck volatile admission immediately.
-                if q.blockers(q.snapshot()):raise RuntimeError('Capacity changed before container launch')
+                result['launch_admission_state']=q.snapshot()
+                result['launch_admission_blockers']=q.blockers(result['launch_admission_state'])
+                journal(record,result)
+                if result['launch_admission_blockers']:raise RuntimeError('Capacity changed before container launch: '+', '.join(result['launch_admission_blockers']))
                 command=q.docker_command(weights,use_sudo=False);position=command.index('run')+1
                 command[position:position]=['--detach','--label','914labs.gamelab.window='+window_id];command[command.index('--name')+1]=name
                 command[command.index('--entrypoint')+1]='/usr/bin/timeout'
