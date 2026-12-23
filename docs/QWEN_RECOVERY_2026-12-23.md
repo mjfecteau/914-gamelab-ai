@@ -60,3 +60,20 @@ there were no restoration errors or unit-configuration changes. No model
 container, modality smoke test, primary Qwen QA answer or training run occurred.
 See the [aggregate receipt](receipts/qwen-recovery-20261223.json). A dedicated
 resource window and a fresh authenticated run remain necessary.
+
+## Dedicated GPU handoff
+
+`gamelab.gpu_reservation.Reservation` cooperates with an existing GPU flock
+and markdown allocation slot. It books only an empty slot, preserves unrelated
+queue text and releases only its own booking. Acquisition is nonblocking so a
+bounded caller can wait for the current render to finish without killing it.
+It does not enforce exclusion against applications that ignore the protocol.
+
+The private dedicated-window monitor binds the reservation to one explicit
+operator run and systemd unit. It checks idle generation queues before declaring
+the reservation ready. The owner launcher and monitor serialize the
+authentication-deadline handoff, and the launcher rechecks the held booking
+after authentication. Only the operator's separately hashed service plan can
+pause services; the reservation library changes no services or account access.
+Cleanup is checked before normal booking release. Forced process kills, host
+power loss or changed booking ownership require separate reconciliation.
